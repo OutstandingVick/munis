@@ -1,0 +1,6 @@
+{
+  "name": "18+ (born 2008 or earlier, policy year 2026), ISO 3166 numeric jurisdictions NG GB DE FR CH, tier 2+",
+  "maxBirthYear": 2008,
+  "jurisdictions": [566, 826, 276, 250, 756],
+  "minTier": 2
+}
