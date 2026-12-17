@@ -4,11 +4,12 @@
   "private": true,
   "scripts": {
     "dev": "npm start",
-    "prestart": "node scripts/dev-guard.mjs",
+    "prestart": "node scripts/dev-guard.mjs && ./scripts/build-clients.sh",
     "start": "npm start --workspace app",
     "lint": "npm run lint --workspaces --if-present",
     "format": "prettier . --write",
-    "format:check": "prettier . --check"
+    "format:check": "prettier . --check",
+    "build": "./scripts/build-clients.sh && npm run build --workspace app"
   },
   "workspaces": [
     "app",

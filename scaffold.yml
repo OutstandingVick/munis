@@ -57,3 +57,6 @@ contracts:
       local:
         type: workspace
         source: munis-verifier
+      testnet:
+        type: contract
+        source: CCNSXQS3DTE5I7XFY6D4SWXRYCNHNL6NFZNKMV4BAS2MR7NUENBWG2GH
