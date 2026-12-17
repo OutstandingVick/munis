@@ -44,3 +44,29 @@ ZK proof about a person. So `munis_registry` needs an admin- or issuer-controlle
 for contract addresses (e.g. `approve_contract(pool)`), and `verify_identity` passes if the
 account has a valid pass or is an approved contract. On withdrawals the pool is `from`, so
 the same check applies.
+
+## What `munis_registry.prove` must check (Phase 2)
+
+The circuit only proves facts about the credential. The registry must check the rest
+before it records a pass. Public inputs are `[policyId, walletHash, nullifier, expiry, issuerRoot]`.
+
+1. `caller.require_auth()`, then `walletHash == munis_shared::wallet_hash(caller)`.
+   Without this, anyone who sees a proof in the mempool or on-chain could replay it for
+   their own wallet. walletHash is deliberately not in the credential leaf: the
+   credential belongs to a person, and the proof binds it to one wallet.
+2. `issuerRoot` is a root registered by a trusted issuer (and not revoked).
+3. `policyId` is a registered policy. The policy fixes `maxBirthYear` (= policy year − minAge),
+   so the prover can't choose "the current year". Age is checked in whole years. A policy has
+   to be re-registered with a new maxBirthYear each year (or keep several active).
+4. `expiry > ledger timestamp` (the circuit only checks expiry <= credentialExpiry).
+   The pass's TTL should not outlive `expiry`.
+5. `nullifier` is unused for this policy; store it. One credential gets one pass per
+   policy, so a holder can't share one credential across many wallets.
+6. `munis_verifier.verify_proof(proof, inputs) == true`.
+
+Cost so far: verify is ~34M CPU instructions (8.5% of the per-tx limit), and walletHash is one
+Poseidon(2). There's plenty of room for these checks in the same transaction.
+
+Open question for Phase 2: one pass per (credential, policy) means a holder who changes
+wallets has to wait for the old pass to expire or be revoked. Revocation by nullifier
+handles this.
