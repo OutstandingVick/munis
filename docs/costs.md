@@ -18,3 +18,18 @@ depends on the number of public inputs, not on circuit size.
 Contract: `CBK4IKK33CGGGF5AEEOZ72OR2CODT3FTK65FWMVXNC7ADEDFY2HYO2YC` (munis-verifier with the
 probe's verifying key). Well under the 60% budget, leaving most of the transaction for the
 registry's own work (walletHash Poseidon, storage writes).
+
+## Eligibility circuit (circuits/eligibility.circom)
+
+| Measure | Value |
+|---|---|
+| Constraints | 7,435 non-linear + 8,118 linear (15,553), 15,575 wires |
+| Public / private inputs | 5 / 56 |
+| Merkle depths | issuer 16 (65,536 credentials), jurisdiction set 8 (256 codes) |
+| Powers of Tau | 2^15 |
+| Proving time, Node 24, Apple Silicon | 579–742 ms (`scripts/prove.mjs`, tests) |
+| Trusted setup time | 2 min 43 s (`scripts/setup.sh`) |
+| Proving key size | 6.7 MB (`circuits/keys/eligibility.zkey`) |
+| On-chain verify, testnet simulation | 34,067,493 CPU instructions (8.5% of the limit), resource fee 17,535 stroops |
+
+Browser proving (Phase 3) will be slower than Node and must download the 6.7 MB zkey.
