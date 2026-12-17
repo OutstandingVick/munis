@@ -17,6 +17,6 @@ snarkjs zkey contribute "$B/multiplier_0.zkey" "$B/multiplier.zkey" --name=munis
 snarkjs zkey export verificationkey "$B/multiplier.zkey" "$B/verification_key.json"
 snarkjs groth16 fullprove input.json "$B/multiplier_js/multiplier.wasm" "$B/multiplier.zkey" "$B/proof.json" "$B/public.json"
 snarkjs groth16 verify "$B/verification_key.json" "$B/public.json" "$B/proof.json"
-OUT=../../contracts/munis_verifier/tests/data
+OUT=../../contracts/munis_verifier/tests/data/multiplier
 cp "$B/verification_key.json" "$B/proof.json" "$B/public.json" "$OUT/"
 echo "fixture written to $OUT"

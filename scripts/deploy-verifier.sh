@@ -6,7 +6,7 @@ cd "$(dirname "$0")/.."
 [ -f .env ] && set -a && . ./.env && set +a
 NETWORK=${STELLAR_NETWORK:-testnet}
 ACCOUNT=${STELLAR_ACCOUNT:-munis-deployer}
-DATA=contracts/munis_verifier/tests/data
+DATA=contracts/munis_verifier/tests/data/multiplier
 WASM=target/wasm32v1-none/release/munis_verifier.wasm
 
 stellar contract build --package munis-verifier

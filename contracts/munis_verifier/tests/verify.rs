@@ -1,5 +1,6 @@
 //! Tests against a real circom/snarkjs fixture (circuits/multiplier, a*b=c, c=33).
-//! Regenerate with circuits/multiplier/setup.sh.
+//! Regenerate with circuits/multiplier/setup.sh. tests/data/cost5 is a 5-public-input probe
+//! (circuits/cost5) used to measure verify cost.
 
 use std::{fs, path::PathBuf, str::FromStr};
 
@@ -29,8 +30,8 @@ struct ProofJson {
     pi_c: [String; 3],
 }
 
-fn read(name: &str) -> String {
-    let p = PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("tests/data").join(name);
+fn read_in(dir: &str, name: &str) -> String {
+    let p = PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("tests/data").join(dir).join(name);
     fs::read_to_string(&p).unwrap_or_else(|e| panic!("{}: {e}", p.display()))
 }
 
@@ -72,7 +73,11 @@ fn fr(env: &Env, s: &str) -> Bn254Fr {
 }
 
 fn vk(env: &Env) -> VerificationKey {
-    let j: VkJson = serde_json::from_str(&read("verification_key.json")).unwrap();
+    vk_in(env, "multiplier")
+}
+
+fn vk_in(env: &Env, dir: &str) -> VerificationKey {
+    let j: VkJson = serde_json::from_str(&read_in(dir, "verification_key.json")).unwrap();
     let mut ic = Vec::new(env);
     for p in &j.ic {
         ic.push_back(g1(env, p));
@@ -87,12 +92,20 @@ fn vk(env: &Env) -> VerificationKey {
 }
 
 fn proof(env: &Env) -> Proof {
-    let j: ProofJson = serde_json::from_str(&read("proof.json")).unwrap();
+    proof_in(env, "multiplier")
+}
+
+fn proof_in(env: &Env, dir: &str) -> Proof {
+    let j: ProofJson = serde_json::from_str(&read_in(dir, "proof.json")).unwrap();
     Proof { a: g1(env, &j.pi_a), b: g2(env, &j.pi_b), c: g1(env, &j.pi_c) }
 }
 
 fn inputs(env: &Env) -> Vec<Bn254Fr> {
-    let j: std::vec::Vec<String> = serde_json::from_str(&read("public.json")).unwrap();
+    inputs_in(env, "multiplier")
+}
+
+fn inputs_in(env: &Env, dir: &str) -> Vec<Bn254Fr> {
+    let j: std::vec::Vec<String> = serde_json::from_str(&read_in(dir, "public.json")).unwrap();
     let mut v = Vec::new(env);
     for s in &j {
         v.push_back(fr(env, s));
@@ -146,4 +159,21 @@ fn stores_verifying_key() {
     let env = Env::default();
     let c = setup(&env);
     assert_eq!(c.verification_key().ic.len(), 2);
+}
+
+/// Verify cost with 5 public inputs (the eligibility circuit's count), measured with the
+/// local host budget. Run with `--nocapture` to see the numbers (recorded in docs/costs.md).
+#[test]
+fn five_input_verify_cost() {
+    let env = Env::default();
+    let id = env.register(MunisVerifier, (vk_in(&env, "cost5"),));
+    let c = MunisVerifierClient::new(&env, &id);
+    let (p, i) = (proof_in(&env, "cost5"), inputs_in(&env, "cost5"));
+    env.cost_estimate().budget().reset_default();
+    assert!(c.verify_proof(&p, &i));
+    let b = env.cost_estimate().budget();
+    let (cpu, mem) = (b.cpu_instruction_cost(), b.memory_bytes_cost());
+    println!("verify_proof, 5 public inputs: cpu={cpu} mem={mem}");
+    // Guard rails: half of the 400M instruction / 40 MiB memory per-tx limits.
+    assert!(cpu < 200_000_000 && mem < 20 * 1024 * 1024);
 }
