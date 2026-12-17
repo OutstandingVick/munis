@@ -19,6 +19,21 @@ SEP-57 (T-REX) tokens keep a public identity registry: wallet → identity contr
 | `app/`, `app-lib/` | Frontend (Scaffold Stellar, React + Vite) |
 | `docs/` | Testnet contract IDs and transaction hashes, integration notes |
 
+## Design notes
+
+- **OpenZeppelin pinned to a commit.** The crates.io release of OpenZeppelin Stellar Contracts
+  (0.8.0) only supports soroban-sdk 28. SDK 30 support is on their `main` branch, so the
+  workspace pins `stellar-tokens` and friends to commit
+  [`c7e9cc84`](https://github.com/OpenZeppelin/stellar-contracts/commit/c7e9cc845ccffc21a4caf24fca02eb84727db66f).
+  Move to the next release once it ships.
+- **The verifier stores its verifying key at deploy.** SDF's example takes the verifying key as a
+  call argument. That lets any caller check a proof against a key they generated themselves,
+  so a "valid proof" means nothing. `munis_verifier` takes the key once in its constructor and
+  only verifies against that.
+- **Frontend clients are generated with stellar-cli 30.** `stellar-scaffold` 0.0.34 is built on
+  stellar-cli 28 and can't compile SDK 30 contracts, so `scripts/build-clients.sh` generates
+  `app-lib/clients` instead (`npm start` and `npm run build` run it for you).
+
 ## What's real vs. mocked
 
 Work in progress. This section will list exactly what runs on testnet and what is mocked.
