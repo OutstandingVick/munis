@@ -1,0 +1,35 @@
+[workspace]
+members = ["contracts/*"]
+resolver = "2"
+
+[workspace.package]
+edition = "2024"
+license = "Apache-2.0"
+version = "0.1.0"
+# Optional: fill these in to include your project's metadata in contract Wasm.
+authors = []
+homepage = ""
+repository = "https://github.com/OutstandingVick/munis"
+
+[workspace.dependencies]
+soroban-sdk = "=30.0.0"
+# OpenZeppelin Stellar Contracts: the crates.io release (0.8.0) targets SDK 28.
+# SDK 30 support is only on main, so it is pinned to a commit.
+stellar-tokens = { git = "https://github.com/OpenZeppelin/stellar-contracts", rev = "c7e9cc845ccffc21a4caf24fca02eb84727db66f" }
+stellar-access = { git = "https://github.com/OpenZeppelin/stellar-contracts", rev = "c7e9cc845ccffc21a4caf24fca02eb84727db66f" }
+stellar-macros = { git = "https://github.com/OpenZeppelin/stellar-contracts", rev = "c7e9cc845ccffc21a4caf24fca02eb84727db66f" }
+stellar-contract-utils = { git = "https://github.com/OpenZeppelin/stellar-contracts", rev = "c7e9cc845ccffc21a4caf24fca02eb84727db66f" }
+
+[profile.release]
+opt-level = "z"
+debug = false
+lto = true
+debug-assertions = false
+codegen-units = 1
+panic = "abort"
+overflow-checks = true
+strip = true
+
+[profile.release-with-logs]
+debug-assertions = true
+inherits = "release"
