@@ -13,6 +13,7 @@ repository = "https://github.com/OutstandingVick/munis"
 
 [workspace.dependencies]
 soroban-sdk = "=30.0.0"
+soroban-poseidon = "=30.0.0"
 # OpenZeppelin Stellar Contracts: the crates.io release (0.8.0) targets SDK 28.
 # SDK 30 support is only on main, so it is pinned to a commit.
 stellar-tokens = { git = "https://github.com/OpenZeppelin/stellar-contracts", rev = "c7e9cc845ccffc21a4caf24fca02eb84727db66f" }

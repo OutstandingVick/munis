@@ -1,0 +1,22 @@
+[package]
+name = "munis-shared"
+description = "Hashes shared by Munis contracts; must match scripts/lib/hash.mjs and the circuits"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+publish = false
+
+[lib]
+crate-type = ["rlib"]
+doctest = false
+
+[dependencies]
+# hazmat-address: needed for Address::to_payload. Used only to derive walletHash,
+# never for authentication (callers still use require_auth).
+soroban-sdk = { workspace = true, features = ["hazmat-address"] }
+soroban-poseidon = { workspace = true }
+
+[dev-dependencies]
+soroban-sdk = { workspace = true, features = ["testutils"] }
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
