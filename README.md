@@ -34,12 +34,49 @@ SEP-57 (T-REX) tokens keep a public identity registry: wallet → identity contr
   stellar-cli 28 and can't compile SDK 30 contracts, so `scripts/build-clients.sh` generates
   `app-lib/clients` instead (`npm start` and `npm run build` run it for you).
 
+## How the proof works
+
+`circuits/eligibility.circom` (Circom 2, Groth16 on BN254). Public inputs, in order:
+
+| # | Input | Meaning |
+|---|---|---|
+| 0 | `policyId` | `Poseidon(maxBirthYear, jurisdictionSetRoot, minTier)` |
+| 1 | `walletHash` | `Poseidon(addr_hi, addr_lo)` of the wallet that submits the proof |
+| 2 | `nullifier` | `Poseidon(credentialSecret, policyId)`: one pass per credential per policy |
+| 3 | `expiry` | pass expiry, at most the credential's expiry |
+| 4 | `issuerRoot` | Merkle root (depth 16) of credentials the issuer approved |
+
+The issuer approves `leaf = Poseidon(birthYear, jurisdiction, tier, credentialExpiry, Poseidon(secret))`.
+The holder keeps `secret`, so the issuer can't link nullifiers to people. The circuit proves
+the leaf is in `issuerRoot`, `birthYear <= maxBirthYear`, the jurisdiction is in the policy's
+set (Merkle depth 8), `tier >= minTier`, and `expiry <= credentialExpiry`.
+
+Every hash is checked to match across the circuit, TypeScript (`scripts/lib`) and Rust
+(`contracts/munis_shared`). See the parity tests.
+
+```bash
+npm ci
+npm run zk:test    # hash parity + 10 circuit tests (uses committed keys)
+npm run zk:prove   # proof for example credential "alice"
+npm run zk:setup   # recompile + new trusted setup (requires circom 2.2; changes the keys)
+cargo test         # contract tests
+```
+
 ## What's real vs. mocked
 
-Work in progress. This section will list exactly what runs on testnet and what is mocked.
-
-- Real: (filled in as each piece is verified on testnet)
-- Mocked: the KYC issuer (planned)
+- **Real, on testnet:** on-chain Groth16 verification of the eligibility proof
+  (`munis_verifier`, see [docs/testnet.md](docs/testnet.md)); the OpenZeppelin RWA token
+  stack (unmodified) with the public identity check Munis will replace.
+- **Simplified:**
+  - The trusted setup is a **local, one-contributor** Powers of Tau and phase 2
+    (`scripts/setup.sh`). Whoever ran it could forge proofs. Fine for a testnet demo,
+    not for production.
+  - Age is checked in whole years: the policy fixes `maxBirthYear`, so a policy is per year.
+  - The issuer approves credentials as Merkle leaves. There's no signature check in the circuit.
+- **Mocked:** the KYC issuer. `scripts/issuer-tree.mjs` and `circuits/examples/credentials.json`
+  stand in for it, with made-up people.
+- **Not built yet:** the registry (`prove`, `is_eligible`, `revoke`), the token hook, the
+  demo pool and the app.
 
 ## Credits
 
