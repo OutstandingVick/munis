@@ -6,9 +6,7 @@ pub mod groth16;
 
 use soroban_poseidon::poseidon_hash;
 use soroban_sdk::address_payload::AddressPayload;
-use soroban_sdk::{
-    Address, Bytes, BytesN, Env, U256, Vec, crypto::bn254::Bn254Fr,
-};
+use soroban_sdk::{Address, Bytes, BytesN, Env, U256, Vec, crypto::bn254::Bn254Fr};
 
 /// circomlib-compatible Poseidon over BN254 for 1 to 5 inputs.
 pub fn poseidon(env: &Env, inputs: &Vec<U256>) -> U256 {

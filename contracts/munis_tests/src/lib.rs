@@ -99,7 +99,11 @@ pub fn vk(env: &Env, f: &Fixtures) -> VerificationKey {
 }
 
 pub fn proof(env: &Env, p: &ProvedJson) -> Proof {
-    Proof { a: g1(env, &p.proof.a), b: g2(env, &p.proof.b), c: g1(env, &p.proof.c) }
+    Proof {
+        a: g1(env, &p.proof.a),
+        b: g2(env, &p.proof.b),
+        c: g1(env, &p.proof.c),
+    }
 }
 
 pub fn inputs(env: &Env, p: &ProvedJson) -> Vec<U256> {
@@ -137,7 +141,11 @@ pub struct Options {
 }
 impl Default for Options {
     fn default() -> Self {
-        Self { mock_auths: true, publish_root: true, register_policy: true }
+        Self {
+            mock_auths: true,
+            publish_root: true,
+            register_policy: true,
+        }
     }
 }
 
@@ -166,11 +174,18 @@ impl World<'_> {
                 registry.publish_root(&issuer, &u256(&env, &f.issuer_root));
             }
             if o.register_policy {
-                registry.register_policy(&issuer, &policy_id, &String::from_str(&env, "18+ NG/GB/DE/FR/CH tier 2+"));
+                registry.register_policy(
+                    &issuer,
+                    &policy_id,
+                    &String::from_str(&env, "18+ NG/GB/DE/FR/CH tier 2+"),
+                );
             }
         }
 
-        let verifier = env.register(MunisIdentityVerifier, (registry_id.clone(), policy_id.clone()));
+        let verifier = env.register(
+            MunisIdentityVerifier,
+            (registry_id.clone(), policy_id.clone()),
+        );
         let compliance_id = env.register(oz_compliance::WASM, (admin.clone(), admin.clone()));
         let token_id = env.register(
             oz_token::WASM,
@@ -193,7 +208,19 @@ impl World<'_> {
 
         let wallet_a = address(&env, &f.a.wallet);
         let wallet_b = address(&env, &f.b.wallet);
-        World { env, f, admin, issuer, policy_id, registry, verifier, token, pool, wallet_a, wallet_b }
+        World {
+            env,
+            f,
+            admin,
+            issuer,
+            policy_id,
+            registry,
+            verifier,
+            token,
+            pool,
+            wallet_a,
+            wallet_b,
+        }
     }
 
     /// Wallet A proves with its own fixture proof.

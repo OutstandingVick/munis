@@ -2,7 +2,10 @@
 
 use munis_registry::Error;
 use munis_tests::*;
-use soroban_sdk::{Address, String, testutils::{Address as _, Ledger}};
+use soroban_sdk::{
+    Address, String,
+    testutils::{Address as _, Ledger},
+};
 
 fn err(code: u32) -> soroban_sdk::Error {
     soroban_sdk::Error::from_contract_error(code)
@@ -46,30 +49,56 @@ fn no_public_identity_registry_is_needed() {
 fn proof_for_a_different_wallet_fails() {
     let w = World::new();
     // A's proof (walletHash = A) submitted by B.
-    let r = w.registry.try_prove(&w.wallet_b, &w.policy_id, &proof(&w.env, &w.f.a), &inputs(&w.env, &w.f.a));
+    let r = w.registry.try_prove(
+        &w.wallet_b,
+        &w.policy_id,
+        &proof(&w.env, &w.f.a),
+        &inputs(&w.env, &w.f.a),
+    );
     assert_eq!(r, Err(Ok(Error::WalletMismatch)));
 }
 
 #[test]
 fn missing_wallet_auth_fails() {
-    let w = World::with(Options { mock_auths: false, ..Default::default() });
+    let w = World::with(Options {
+        mock_auths: false,
+        ..Default::default()
+    });
     // Set up issuer, root and policy with auths mocked only for those calls.
     w.env.mock_all_auths();
     w.registry.register_issuer(&w.issuer);
-    w.registry.publish_root(&w.issuer, &u256(&w.env, &w.f.issuer_root));
-    w.registry.register_policy(&w.issuer, &w.policy_id, &String::from_str(&w.env, "p"));
+    w.registry
+        .publish_root(&w.issuer, &u256(&w.env, &w.f.issuer_root));
+    w.registry
+        .register_policy(&w.issuer, &w.policy_id, &String::from_str(&w.env, "p"));
     w.env.set_auths(&[]);
 
-    let r = w.registry.try_prove(&w.wallet_a, &w.policy_id, &proof(&w.env, &w.f.a), &inputs(&w.env, &w.f.a));
-    assert!(matches!(r, Err(Err(_))), "expected an auth failure, got {r:?}");
+    let r = w.registry.try_prove(
+        &w.wallet_a,
+        &w.policy_id,
+        &proof(&w.env, &w.f.a),
+        &inputs(&w.env, &w.f.a),
+    );
+    assert!(
+        matches!(r, Err(Err(_))),
+        "expected an auth failure, got {r:?}"
+    );
     assert!(w.registry.pass(&w.wallet_a, &w.policy_id).is_none());
 }
 
 #[test]
 fn unregistered_policy_fails() {
-    let w = World::with(Options { register_policy: false, ..Default::default() });
+    let w = World::with(Options {
+        register_policy: false,
+        ..Default::default()
+    });
     assert_eq!(
-        w.registry.try_prove(&w.wallet_a, &w.policy_id, &proof(&w.env, &w.f.a), &inputs(&w.env, &w.f.a)),
+        w.registry.try_prove(
+            &w.wallet_a,
+            &w.policy_id,
+            &proof(&w.env, &w.f.a),
+            &inputs(&w.env, &w.f.a)
+        ),
         Err(Ok(Error::PolicyNotFound))
     );
 }
@@ -79,7 +108,12 @@ fn policy_id_argument_must_match_the_proof() {
     let w = World::new();
     let other = u256(&w.env, "42");
     assert_eq!(
-        w.registry.try_prove(&w.wallet_a, &other, &proof(&w.env, &w.f.a), &inputs(&w.env, &w.f.a)),
+        w.registry.try_prove(
+            &w.wallet_a,
+            &other,
+            &proof(&w.env, &w.f.a),
+            &inputs(&w.env, &w.f.a)
+        ),
         Err(Ok(Error::PolicyNotFound))
     );
 }
@@ -87,19 +121,33 @@ fn policy_id_argument_must_match_the_proof() {
 #[test]
 fn inactive_policy_fails() {
     let w = World::new();
-    w.registry.set_policy_active(&w.issuer, &w.policy_id, &false);
+    w.registry
+        .set_policy_active(&w.issuer, &w.policy_id, &false);
     assert_eq!(
-        w.registry.try_prove(&w.wallet_a, &w.policy_id, &proof(&w.env, &w.f.a), &inputs(&w.env, &w.f.a)),
+        w.registry.try_prove(
+            &w.wallet_a,
+            &w.policy_id,
+            &proof(&w.env, &w.f.a),
+            &inputs(&w.env, &w.f.a)
+        ),
         Err(Ok(Error::PolicyInactive))
     );
 }
 
 #[test]
 fn never_published_root_fails() {
-    let w = World::with(Options { publish_root: false, ..Default::default() });
+    let w = World::with(Options {
+        publish_root: false,
+        ..Default::default()
+    });
     w.registry.publish_root(&w.issuer, &u256(&w.env, "12345"));
     assert_eq!(
-        w.registry.try_prove(&w.wallet_a, &w.policy_id, &proof(&w.env, &w.f.a), &inputs(&w.env, &w.f.a)),
+        w.registry.try_prove(
+            &w.wallet_a,
+            &w.policy_id,
+            &proof(&w.env, &w.f.a),
+            &inputs(&w.env, &w.f.a)
+        ),
         Err(Ok(Error::UnknownRoot))
     );
 }
@@ -108,19 +156,35 @@ fn never_published_root_fails() {
 fn stale_root_fails_after_ten_newer_roots() {
     let w = World::new();
     for i in 0..9u32 {
-        w.registry.publish_root(&w.issuer, &u256(&w.env, &(1000 + i).to_string()));
+        w.registry
+            .publish_root(&w.issuer, &u256(&w.env, &(1000 + i).to_string()));
     }
     // 9 newer roots: still in the last 10.
-    assert!(w.registry.try_prove(&w.wallet_a, &w.policy_id, &proof(&w.env, &w.f.a), &inputs(&w.env, &w.f.a)).is_ok());
+    assert!(
+        w.registry
+            .try_prove(
+                &w.wallet_a,
+                &w.policy_id,
+                &proof(&w.env, &w.f.a),
+                &inputs(&w.env, &w.f.a)
+            )
+            .is_ok()
+    );
 
     // Fresh world, 10 newer roots: pushed out.
     let w = World::new();
     for i in 0..10u32 {
-        w.registry.publish_root(&w.issuer, &u256(&w.env, &(1000 + i).to_string()));
+        w.registry
+            .publish_root(&w.issuer, &u256(&w.env, &(1000 + i).to_string()));
     }
     assert_eq!(w.registry.roots(&w.issuer).len(), 10);
     assert_eq!(
-        w.registry.try_prove(&w.wallet_a, &w.policy_id, &proof(&w.env, &w.f.a), &inputs(&w.env, &w.f.a)),
+        w.registry.try_prove(
+            &w.wallet_a,
+            &w.policy_id,
+            &proof(&w.env, &w.f.a),
+            &inputs(&w.env, &w.f.a)
+        ),
         Err(Ok(Error::UnknownRoot))
     );
 }
@@ -130,7 +194,12 @@ fn expired_at_proof_time_fails() {
     let w = World::new();
     w.env.ledger().set_timestamp(w.f.expiry);
     assert_eq!(
-        w.registry.try_prove(&w.wallet_a, &w.policy_id, &proof(&w.env, &w.f.a), &inputs(&w.env, &w.f.a)),
+        w.registry.try_prove(
+            &w.wallet_a,
+            &w.policy_id,
+            &proof(&w.env, &w.f.a),
+            &inputs(&w.env, &w.f.a)
+        ),
         Err(Ok(Error::Expired))
     );
 }
@@ -142,7 +211,12 @@ fn reused_nullifier_fails() {
     // Same credential and policy, bound to wallet B: same nullifier.
     assert_eq!(w.f.a.public_inputs[2], w.f.b.public_inputs[2]);
     assert_eq!(
-        w.registry.try_prove(&w.wallet_b, &w.policy_id, &proof(&w.env, &w.f.b), &inputs(&w.env, &w.f.b)),
+        w.registry.try_prove(
+            &w.wallet_b,
+            &w.policy_id,
+            &proof(&w.env, &w.f.b),
+            &inputs(&w.env, &w.f.b)
+        ),
         Err(Ok(Error::NullifierUsed))
     );
 }
@@ -153,7 +227,8 @@ fn tampered_proof_fails() {
     let mut p = proof(&w.env, &w.f.a);
     core::mem::swap(&mut p.a, &mut p.c);
     assert_eq!(
-        w.registry.try_prove(&w.wallet_a, &w.policy_id, &p, &inputs(&w.env, &w.f.a)),
+        w.registry
+            .try_prove(&w.wallet_a, &w.policy_id, &p, &inputs(&w.env, &w.f.a)),
         Err(Ok(Error::InvalidProof))
     );
 }
@@ -165,10 +240,14 @@ fn non_canonical_public_input_fails() {
     let w = World::new();
     w.prove_a();
     let mut ins = inputs(&w.env, &w.f.b);
-    let r = u256(&w.env, "21888242871839275222246405745257275088548364400416034343698204186575808495617");
+    let r = u256(
+        &w.env,
+        "21888242871839275222246405745257275088548364400416034343698204186575808495617",
+    );
     ins.set(2, ins.get(2).unwrap().add(&r));
     assert_eq!(
-        w.registry.try_prove(&w.wallet_b, &w.policy_id, &proof(&w.env, &w.f.b), &ins),
+        w.registry
+            .try_prove(&w.wallet_b, &w.policy_id, &proof(&w.env, &w.f.b), &ins),
         Err(Ok(Error::NonCanonicalInput))
     );
 }
@@ -179,7 +258,8 @@ fn wrong_public_input_count_fails() {
     let mut ins = inputs(&w.env, &w.f.a);
     ins.pop_back();
     assert_eq!(
-        w.registry.try_prove(&w.wallet_a, &w.policy_id, &proof(&w.env, &w.f.a), &ins),
+        w.registry
+            .try_prove(&w.wallet_a, &w.policy_id, &proof(&w.env, &w.f.a), &ins),
         Err(Ok(Error::WrongPublicInputCount))
     );
 }
@@ -192,7 +272,15 @@ fn non_eligible_wallet_cannot_receive_mint_or_transfer() {
     assert!(w.token.try_mint(&w.wallet_b, &1, &w.admin).is_err());
     w.prove_a();
     w.mint(&w.wallet_a, 10);
-    assert!(w.token.try_transfer(&w.wallet_a, &soroban_sdk::MuxedAddress::from(w.wallet_b.clone()), &5).is_err());
+    assert!(
+        w.token
+            .try_transfer(
+                &w.wallet_a,
+                &soroban_sdk::MuxedAddress::from(w.wallet_b.clone()),
+                &5
+            )
+            .is_err()
+    );
     assert_eq!(w.token.balance(&w.wallet_b), 0);
 }
 
@@ -200,7 +288,10 @@ fn non_eligible_wallet_cannot_receive_mint_or_transfer() {
 fn token_rejection_is_the_munis_not_eligible_error() {
     let w = World::new();
     let r = w.token.try_mint(&w.wallet_b, &1, &w.admin);
-    assert_eq!(r.unwrap_err(), Ok(err(munis_identity_verifier::Error::NotEligible as u32)));
+    assert_eq!(
+        r.unwrap_err(),
+        Ok(err(munis_identity_verifier::Error::NotEligible as u32))
+    );
 }
 
 #[test]
@@ -227,7 +318,12 @@ fn revoked_pass_blocks_transfers_and_cannot_reprove() {
     assert!(w.token.try_mint(&w.wallet_a, &1, &w.admin).is_err());
     // Nullifier stays used.
     assert_eq!(
-        w.registry.try_prove(&w.wallet_a, &w.policy_id, &proof(&w.env, &w.f.a), &inputs(&w.env, &w.f.a)),
+        w.registry.try_prove(
+            &w.wallet_a,
+            &w.policy_id,
+            &proof(&w.env, &w.f.a),
+            &inputs(&w.env, &w.f.a)
+        ),
         Err(Ok(Error::NullifierUsed))
     );
 }
@@ -266,7 +362,12 @@ fn removed_issuer_roots_stop_working() {
     let w = World::new();
     w.registry.remove_issuer(&w.issuer);
     assert_eq!(
-        w.registry.try_prove(&w.wallet_a, &w.policy_id, &proof(&w.env, &w.f.a), &inputs(&w.env, &w.f.a)),
+        w.registry.try_prove(
+            &w.wallet_a,
+            &w.policy_id,
+            &proof(&w.env, &w.f.a),
+            &inputs(&w.env, &w.f.a)
+        ),
         Err(Ok(Error::IssuerNotRegistered))
     );
 }
@@ -275,7 +376,11 @@ fn removed_issuer_roots_stop_working() {
 fn admin_functions_need_admin_auth() {
     let w = World::new();
     w.env.set_auths(&[]);
-    assert!(w.registry.try_register_issuer(&Address::generate(&w.env)).is_err());
+    assert!(
+        w.registry
+            .try_register_issuer(&Address::generate(&w.env))
+            .is_err()
+    );
 }
 
 // ---- cost -----------------------------------------------------------------------------------

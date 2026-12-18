@@ -51,7 +51,9 @@ impl MunisIdentityVerifier {
     /// `Error::NotEligible` otherwise (which reverts the mint or transfer).
     pub fn verify_identity(env: Env, account: Address) {
         let (registry, policy_id) = Self::config(env.clone());
-        env.storage().instance().extend_ttl(17_280 * 30, 17_280 * 60);
+        env.storage()
+            .instance()
+            .extend_ttl(17_280 * 30, 17_280 * 60);
         if !MunisRegistryClient::new(&env, &registry).is_eligible(&account, &policy_id) {
             panic_with_error!(&env, Error::NotEligible);
         }
@@ -64,6 +66,9 @@ impl MunisIdentityVerifier {
 
     pub fn config(env: Env) -> (Address, U256) {
         let s = env.storage().instance();
-        (s.get(&DataKey::Registry).unwrap(), s.get(&DataKey::PolicyId).unwrap())
+        (
+            s.get(&DataKey::Registry).unwrap(),
+            s.get(&DataKey::PolicyId).unwrap(),
+        )
     }
 }

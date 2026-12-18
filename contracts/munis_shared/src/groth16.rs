@@ -26,7 +26,12 @@ pub struct Proof {
 
 /// `None` if the number of public inputs doesn't match the key; otherwise whether
 /// e(-A, B) * e(alpha, beta) * e(vk_x, gamma) * e(C, delta) == 1.
-pub fn verify(env: &Env, vk: &VerificationKey, proof: &Proof, public_inputs: &Vec<Bn254Fr>) -> Option<bool> {
+pub fn verify(
+    env: &Env,
+    vk: &VerificationKey,
+    proof: &Proof,
+    public_inputs: &Vec<Bn254Fr>,
+) -> Option<bool> {
     if public_inputs.len() + 1 != vk.ic.len() {
         return None;
     }
@@ -35,7 +40,19 @@ pub fn verify(env: &Env, vk: &VerificationKey, proof: &Proof, public_inputs: &Ve
     for (input, point) in public_inputs.iter().zip(vk.ic.iter().skip(1)) {
         vk_x = bn.g1_add(&vk_x, &bn.g1_mul(&point, &input));
     }
-    let lhs = soroban_sdk::vec![env, -proof.a.clone(), vk.alpha.clone(), vk_x, proof.c.clone()];
-    let rhs = soroban_sdk::vec![env, proof.b.clone(), vk.beta.clone(), vk.gamma.clone(), vk.delta.clone()];
+    let lhs = soroban_sdk::vec![
+        env,
+        -proof.a.clone(),
+        vk.alpha.clone(),
+        vk_x,
+        proof.c.clone()
+    ];
+    let rhs = soroban_sdk::vec![
+        env,
+        proof.b.clone(),
+        vk.beta.clone(),
+        vk.gamma.clone(),
+        vk.delta.clone()
+    ];
     Some(bn.pairing_check(lhs, rhs))
 }

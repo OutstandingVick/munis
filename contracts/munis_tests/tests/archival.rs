@@ -21,6 +21,11 @@ fn archived_nullifier_cannot_be_reused() {
     w.env.ledger().with_mut(|l| l.sequence_number += max + 1);
 
     // Same credential + policy from wallet B: same nullifier, whose entry is now archived.
-    let r = w.registry.try_prove(&w.wallet_b, &w.policy_id, &proof(&w.env, &w.f.b), &inputs(&w.env, &w.f.b));
+    let r = w.registry.try_prove(
+        &w.wallet_b,
+        &w.policy_id,
+        &proof(&w.env, &w.f.b),
+        &inputs(&w.env, &w.f.b),
+    );
     assert_eq!(r, Err(Ok(Error::NullifierUsed)));
 }

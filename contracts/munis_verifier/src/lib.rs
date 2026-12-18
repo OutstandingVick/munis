@@ -7,7 +7,9 @@
 //! against a key they generated themselves.
 
 pub use munis_shared::groth16::{Proof, VerificationKey};
-use soroban_sdk::{Env, Vec, contract, contracterror, contractimpl, contracttype, crypto::bn254::Bn254Fr};
+use soroban_sdk::{
+    Env, Vec, contract, contracterror, contractimpl, contracttype, crypto::bn254::Bn254Fr,
+};
 
 #[contracterror]
 #[derive(Copy, Clone, Debug, Eq, PartialEq, PartialOrd, Ord)]

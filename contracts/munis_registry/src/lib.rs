@@ -116,7 +116,11 @@ pub struct MunisRegistry;
 #[contractimpl]
 impl MunisRegistry {
     pub fn __constructor(env: Env, admin: Address, verification_key: VerificationKey) {
-        assert_eq!(verification_key.ic.len(), PUBLIC_INPUTS + 1, "verifying key must have 6 IC points");
+        assert_eq!(
+            verification_key.ic.len(),
+            PUBLIC_INPUTS + 1,
+            "verifying key must have 6 IC points"
+        );
         let s = env.storage().instance();
         s.set(&DataKey::Admin, &admin);
         s.set(&DataKey::VerifyingKey, &verification_key);
@@ -134,7 +138,9 @@ impl MunisRegistry {
         if env.storage().persistent().has(&key) {
             return Err(Error::IssuerAlreadyRegistered);
         }
-        env.storage().persistent().set(&key, &Vec::<RootEntry>::new(&env));
+        env.storage()
+            .persistent()
+            .set(&key, &Vec::<RootEntry>::new(&env));
         bump(&env, &key, 365 * DAY_LEDGERS);
         Ok(())
     }
@@ -156,9 +162,15 @@ impl MunisRegistry {
     pub fn publish_root(env: Env, issuer: Address, root: U256) -> Result<(), Error> {
         issuer.require_auth();
         let key = DataKey::Roots(issuer.clone());
-        let mut roots: Vec<RootEntry> =
-            env.storage().persistent().get(&key).ok_or(Error::IssuerNotRegistered)?;
-        roots.push_back(RootEntry { root: root.clone(), ledger: env.ledger().sequence() });
+        let mut roots: Vec<RootEntry> = env
+            .storage()
+            .persistent()
+            .get(&key)
+            .ok_or(Error::IssuerNotRegistered)?;
+        roots.push_back(RootEntry {
+            root: root.clone(),
+            ledger: env.ledger().sequence(),
+        });
         while roots.len() > ROOT_HISTORY {
             roots.pop_front();
         }
@@ -169,27 +181,55 @@ impl MunisRegistry {
     }
 
     pub fn roots(env: Env, issuer: Address) -> Result<Vec<RootEntry>, Error> {
-        env.storage().persistent().get(&DataKey::Roots(issuer)).ok_or(Error::IssuerNotRegistered)
+        env.storage()
+            .persistent()
+            .get(&DataKey::Roots(issuer))
+            .ok_or(Error::IssuerNotRegistered)
     }
 
-    pub fn register_policy(env: Env, issuer: Address, policy_id: U256, label: String) -> Result<(), Error> {
+    pub fn register_policy(
+        env: Env,
+        issuer: Address,
+        policy_id: U256,
+        label: String,
+    ) -> Result<(), Error> {
         issuer.require_auth();
-        if !env.storage().persistent().has(&DataKey::Roots(issuer.clone())) {
+        if !env
+            .storage()
+            .persistent()
+            .has(&DataKey::Roots(issuer.clone()))
+        {
             return Err(Error::IssuerNotRegistered);
         }
         let key = DataKey::Policy(policy_id);
         if env.storage().persistent().has(&key) {
             return Err(Error::PolicyAlreadyRegistered);
         }
-        env.storage().persistent().set(&key, &PolicyInfo { issuer, label, active: true });
+        env.storage().persistent().set(
+            &key,
+            &PolicyInfo {
+                issuer,
+                label,
+                active: true,
+            },
+        );
         bump(&env, &key, 365 * DAY_LEDGERS);
         Ok(())
     }
 
-    pub fn set_policy_active(env: Env, issuer: Address, policy_id: U256, active: bool) -> Result<(), Error> {
+    pub fn set_policy_active(
+        env: Env,
+        issuer: Address,
+        policy_id: U256,
+        active: bool,
+    ) -> Result<(), Error> {
         issuer.require_auth();
         let key = DataKey::Policy(policy_id);
-        let mut p: PolicyInfo = env.storage().persistent().get(&key).ok_or(Error::PolicyNotFound)?;
+        let mut p: PolicyInfo = env
+            .storage()
+            .persistent()
+            .get(&key)
+            .ok_or(Error::PolicyNotFound)?;
         if p.issuer != issuer {
             return Err(Error::NotPolicyIssuer);
         }
@@ -199,13 +239,20 @@ impl MunisRegistry {
     }
 
     pub fn policy(env: Env, policy_id: U256) -> Result<PolicyInfo, Error> {
-        env.storage().persistent().get(&DataKey::Policy(policy_id)).ok_or(Error::PolicyNotFound)
+        env.storage()
+            .persistent()
+            .get(&DataKey::Policy(policy_id))
+            .ok_or(Error::PolicyNotFound)
     }
 
     /// Let a contract (e.g. a pool) hold tokens gated by this issuer's policies.
     pub fn approve_contract(env: Env, issuer: Address, contract: Address) -> Result<(), Error> {
         issuer.require_auth();
-        if !env.storage().persistent().has(&DataKey::Roots(issuer.clone())) {
+        if !env
+            .storage()
+            .persistent()
+            .has(&DataKey::Roots(issuer.clone()))
+        {
             return Err(Error::IssuerNotRegistered);
         }
         let key = DataKey::Approved(issuer, contract);
@@ -216,20 +263,35 @@ impl MunisRegistry {
 
     pub fn unapprove_contract(env: Env, issuer: Address, contract: Address) {
         issuer.require_auth();
-        env.storage().persistent().remove(&DataKey::Approved(issuer, contract));
+        env.storage()
+            .persistent()
+            .remove(&DataKey::Approved(issuer, contract));
     }
 
     /// Removes a pass. Its nullifier stays used, so the same credential can't re-prove
     /// for this policy.
-    pub fn revoke(env: Env, issuer: Address, wallet: Address, policy_id: U256) -> Result<(), Error> {
+    pub fn revoke(
+        env: Env,
+        issuer: Address,
+        wallet: Address,
+        policy_id: U256,
+    ) -> Result<(), Error> {
         issuer.require_auth();
         let key = DataKey::Pass(wallet, policy_id.clone());
-        let pass: Pass = env.storage().persistent().get(&key).ok_or(Error::PassNotFound)?;
+        let pass: Pass = env
+            .storage()
+            .persistent()
+            .get(&key)
+            .ok_or(Error::PassNotFound)?;
         if pass.issuer != issuer {
             return Err(Error::NotPolicyIssuer);
         }
         env.storage().persistent().remove(&key);
-        PassRevoked { policy_id, nullifier: pass.nullifier }.publish(&env);
+        PassRevoked {
+            policy_id,
+            nullifier: pass.nullifier,
+        }
+        .publish(&env);
         Ok(())
     }
 
@@ -293,7 +355,11 @@ impl MunisRegistry {
             return Err(Error::NullifierUsed);
         }
         // 7. proof
-        let vk: VerificationKey = env.storage().instance().get(&DataKey::VerifyingKey).unwrap();
+        let vk: VerificationKey = env
+            .storage()
+            .instance()
+            .get(&DataKey::VerifyingKey)
+            .unwrap();
         let mut fr = Vec::new(&env);
         for x in public_inputs.iter() {
             fr.push_back(Bn254Fr::from_u256(x));
@@ -306,17 +372,32 @@ impl MunisRegistry {
         // archived, but an archived entry is restored (never dropped) when read, so it still
         // blocks reuse. See tests/archival.rs and docs/costs.md.
         env.storage().persistent().set(&nkey, &());
-        bump(&env, &nkey, ledgers_until(&env, expiry).saturating_add(NULLIFIER_MARGIN_LEDGERS));
-        let pass = Pass { expiry, nullifier: nullifier.clone(), issuer: policy.issuer };
+        bump(
+            &env,
+            &nkey,
+            ledgers_until(&env, expiry).saturating_add(NULLIFIER_MARGIN_LEDGERS),
+        );
+        let pass = Pass {
+            expiry,
+            nullifier: nullifier.clone(),
+            issuer: policy.issuer,
+        };
         let pkey = DataKey::Pass(wallet, policy_id.clone());
         env.storage().persistent().set(&pkey, &pass);
         bump(&env, &pkey, ledgers_until(&env, expiry));
-        PassIssued { policy_id, nullifier, expiry }.publish(&env);
+        PassIssued {
+            policy_id,
+            nullifier,
+            expiry,
+        }
+        .publish(&env);
         Ok(pass)
     }
 
     pub fn pass(env: Env, wallet: Address, policy_id: U256) -> Option<Pass> {
-        env.storage().persistent().get(&DataKey::Pass(wallet, policy_id))
+        env.storage()
+            .persistent()
+            .get(&DataKey::Pass(wallet, policy_id))
     }
 
     /// True if `wallet` holds an unexpired pass for the policy, or is a contract approved by
@@ -337,7 +418,9 @@ impl MunisRegistry {
                 return true;
             }
         }
-        env.storage().persistent().has(&DataKey::Approved(policy.issuer, wallet))
+        env.storage()
+            .persistent()
+            .has(&DataKey::Approved(policy.issuer, wallet))
     }
 }
 
@@ -369,4 +452,3 @@ fn bump(env: &Env, key: &DataKey, ledgers: u32) {
     let ledgers = ledgers.min(env.storage().max_ttl());
     env.storage().persistent().extend_ttl(key, ledgers, ledgers);
 }
-

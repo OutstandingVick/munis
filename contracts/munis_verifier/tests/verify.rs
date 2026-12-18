@@ -31,7 +31,10 @@ struct ProofJson {
 }
 
 fn read_in(dir: &str, name: &str) -> String {
-    let p = PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("tests/data").join(dir).join(name);
+    let p = PathBuf::from(env!("CARGO_MANIFEST_DIR"))
+        .join("tests/data")
+        .join(dir)
+        .join(name);
     fs::read_to_string(&p).unwrap_or_else(|e| panic!("{}: {e}", p.display()))
 }
 
@@ -97,7 +100,11 @@ fn proof(env: &Env) -> Proof {
 
 fn proof_in(env: &Env, dir: &str) -> Proof {
     let j: ProofJson = serde_json::from_str(&read_in(dir, "proof.json")).unwrap();
-    Proof { a: g1(env, &j.pi_a), b: g2(env, &j.pi_b), c: g1(env, &j.pi_c) }
+    Proof {
+        a: g1(env, &j.pi_a),
+        b: g2(env, &j.pi_b),
+        c: g1(env, &j.pi_c),
+    }
 }
 
 fn inputs(env: &Env) -> Vec<Bn254Fr> {

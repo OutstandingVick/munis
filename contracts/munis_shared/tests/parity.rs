@@ -51,7 +51,12 @@ fn poseidon_matches_circomlib_for_1_2_4_and_5_inputs() {
         for s in &case.inputs {
             inputs.push_back(u256(&env, s));
         }
-        assert_eq!(poseidon(&env, &inputs), u256(&env, &case.hash), "inputs {:?}", case.inputs);
+        assert_eq!(
+            poseidon(&env, &inputs),
+            u256(&env, &case.hash),
+            "inputs {:?}",
+            case.inputs
+        );
         seen[case.inputs.len()] = true;
     }
     assert!(seen[1] && seen[2] && seen[4] && seen[5]);
@@ -65,8 +70,17 @@ fn wallet_hash_matches_typescript() {
     let (mut accounts, mut contracts) = (0, 0);
     for case in &v.wallet_hash {
         let addr = Address::from_string(&SString::from_str(&env, &case.address));
-        assert_eq!(wallet_hash(&env, &addr), u256(&env, &case.hash), "{}", case.address);
-        if case.address.starts_with('G') { accounts += 1 } else { contracts += 1 }
+        assert_eq!(
+            wallet_hash(&env, &addr),
+            u256(&env, &case.hash),
+            "{}",
+            case.address
+        );
+        if case.address.starts_with('G') {
+            accounts += 1
+        } else {
+            contracts += 1
+        }
     }
     assert!(accounts >= 2 && contracts >= 2);
 }

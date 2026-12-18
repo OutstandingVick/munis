@@ -14,15 +14,24 @@ fn funded() -> World<'static> {
 #[test]
 fn zero_or_negative_amounts_are_rejected() {
     let w = funded();
-    assert_eq!(w.pool.try_deposit(&w.wallet_a, &0), Err(Ok(Error::InvalidAmount)));
-    assert_eq!(w.pool.try_withdraw(&w.wallet_a, &-1), Err(Ok(Error::InvalidAmount)));
+    assert_eq!(
+        w.pool.try_deposit(&w.wallet_a, &0),
+        Err(Ok(Error::InvalidAmount))
+    );
+    assert_eq!(
+        w.pool.try_withdraw(&w.wallet_a, &-1),
+        Err(Ok(Error::InvalidAmount))
+    );
 }
 
 #[test]
 fn cannot_withdraw_more_than_deposited() {
     let w = funded();
     w.pool.deposit(&w.wallet_a, &40);
-    assert_eq!(w.pool.try_withdraw(&w.wallet_a, &41), Err(Ok(Error::InsufficientShares)));
+    assert_eq!(
+        w.pool.try_withdraw(&w.wallet_a, &41),
+        Err(Ok(Error::InsufficientShares))
+    );
     assert_eq!(w.pool.withdraw(&w.wallet_a, &40), 0);
     assert_eq!(w.pool.total_shares(), 0);
 }

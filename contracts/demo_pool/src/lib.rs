@@ -83,17 +83,25 @@ impl DemoPool {
     }
 
     pub fn balance_of(env: Env, user: Address) -> i128 {
-        env.storage().persistent().get(&DataKey::Shares(user)).unwrap_or(0)
+        env.storage()
+            .persistent()
+            .get(&DataKey::Shares(user))
+            .unwrap_or(0)
     }
 
     pub fn total_shares(env: Env) -> i128 {
-        env.storage().instance().get(&DataKey::TotalShares).unwrap_or(0)
+        env.storage()
+            .instance()
+            .get(&DataKey::TotalShares)
+            .unwrap_or(0)
     }
 
     fn set_shares(env: &Env, user: &Address, shares: i128, delta: i128) {
         let key = DataKey::Shares(user.clone());
         env.storage().persistent().set(&key, &shares);
-        env.storage().persistent().extend_ttl(&key, 17_280 * 30, 17_280 * 90);
+        env.storage()
+            .persistent()
+            .extend_ttl(&key, 17_280 * 30, 17_280 * 90);
         let total = Self::total_shares(env.clone()) + delta;
         env.storage().instance().set(&DataKey::TotalShares, &total);
     }
