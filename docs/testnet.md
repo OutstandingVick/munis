@@ -61,7 +61,7 @@ walletHash matches the Rust `munis_shared::wallet_hash` parity vector for the sa
 
 `CBK4IKK33CGGGF5AEEOZ72OR2CODT3FTK65FWMVXNC7ADEDFY2HYO2YC`, see docs/costs.md.
 
-## Phase 2: full stack (current deployment)
+## Phase 2: full stack
 
 Reproduce from scratch: `npm run deploy && npm run demo` (deploy ~1.5 min, demo ~1 min).
 IDs are also in [`deployments/testnet.json`](../deployments/testnet.json), which the demo and frontend read.
@@ -93,3 +93,41 @@ Admin `GCL3AFJBOUJM6I5GNJZ2CAPY2SSINB7577J2TVANGEFIQJCZDXVKQ3UB`, issuer
 Earlier Phase 2 deployment (same flow, superseded): registry `CAON2MJF…YXNU`, token `CDIJKTEA…GYLA`,
 prove [`caff077a…`](https://stellar.expert/explorer/testnet/tx/caff077a1b6e8befbaf3f7003ae69c11cba4628e0603471211982ccad9a98ac3),
 deposit [`6155d2e8…`](https://stellar.expert/explorer/testnet/tx/6155d2e847abccbf8222a0ab4b8dd4489aba56fc137490a2779e91f387bcec83).
+
+## Phase 3: current deployment
+
+Redeployed twice in Phase 3: first for the nullifier TTL change, then with the issuer as the
+token's manager so the hosted issuer can mint demo MTB.
+
+| Contract | ID |
+| --- | --- |
+| munis_registry | `CC6KIUXAL4SI3T6PQJYEZDJMWF4WSLTMZ2GQXBJGHKNPITZEVJDAUHWK` |
+| munis_identity_verifier | `CAPQ44WUZ2VKTDIWB7VTVA4GR5Q3NLXV4VVTQIM3GR3AACL4KQ6QWU75` |
+| OZ compliance | `CA4X3KUZWWALQS4Z33EUKX7DVN2PRK5HYJ63C6N25I7KDQ5BPBWTGB7E` |
+| MTB token (OZ RWA example) | `CDRTXXJ53W6H2BHQFFVLZ2FL4OHHZKJ5RFPKGT5VLAXSJOOD6MORMKQN` |
+| demo_pool | `CCU6X6QMILXUDHPC6V4QWNQURB5XAILZTFA6JHNPCRBTHUQJDTMRY66U` |
+| Issuer (token manager) | `GBRNLHAOJQDJRMD3HY5ETN3TILSTV4MOAUFZQDSXUNGECIICM5FCPGVE` |
+
+`npm run demo` against it:
+
+- publish_root `b63f69f11c318bbed1c8a019d8ccf107d7ef05776be2acf7c36b21d2ac3f0bea`
+- registry.prove(A) `d0ea84eab2d7dcffd5727f7875874150b27ecc532f5cd7094dc4b94a35332250`
+- token.mint(A, 1000) by the issuer `75c2c98849985edfd65aca34d87254b8e3badc0732c954a137ddfc7a1cb51c38`
+- pool.deposit(A, 600) `037679aacfadfa3fb0478a147072489d29b343e0417e261316de4c4edbdd9a17`
+- token.mint(B) and transfer A→B rejected with `Error(Contract, #1)` (NotEligible)
+
+### Browser run (local app + local issuer, 2026-12-18)
+
+Fresh demo wallet `GDH2TX4GQVBJQQZBI2FWP3GBZN2LIZ3VVON3NDA2YNXLSWTCEDTXZLEB`, proof made in the
+browser (0.50 s), signed by the wallet in the page:
+
+| Step | Tx | Fee (stroops) |
+| --- | --- | --- |
+| Issuer publishes root (POST /credential) | `6d6aafc325ca54ee972f9f1ee070c0e0b7d1fb310949cdbd97bde3b8085e21fe` | 1,307,469 |
+| registry.prove (wallet-signed) | `f716bdd0b31c55c22dae7d57cc5c1daad0febf0a518e30bb0848d285ee5b35bf` | 1,499,908 |
+| token.mint 1000 (POST /faucet) | `9fb35180657cd943ca8f03ec065ef14259fc794617e6a49e56253331f190568a` | 314,278 |
+| pool.deposit 600 (wallet-signed) | `5f8042425d6edd5ac52261ed6019622d1c65bbd4560fd6077da477705f65d0ae` | 1,742,814 |
+
+"Try to break it" (simulated, nothing submitted): replay → `NullifierUsed`, another wallet →
+`WalletMismatch`, transfer to a wallet with no pass → `NotEligible`. An "Underage" credential
+produces no proof in the browser; nothing is sent.
