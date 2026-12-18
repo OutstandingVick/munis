@@ -62,6 +62,22 @@ npm run zk:setup   # recompile + new trusted setup (requires circom 2.2; changes
 cargo test         # contract tests
 ```
 
+## Try it
+
+![Munis guided flow](docs/assets/01-start.jpg)
+
+```bash
+npm run demo:local
+```
+
+Then open http://localhost:5173 and click **Use a demo wallet**. Details in [AGENTS.md](AGENTS.md).
+The flow: connect, get a mock credential, prove in the browser (~0.5 s, 10 MB keys cached after
+the first run), get demo T-bills, deposit, then see what the chain stores and try to break it.
+
+| Proved and invested | Try to break it |
+| --- | --- |
+| ![](docs/assets/02-proved.jpg) | ![](docs/assets/03-break-it.jpg) |
+
 ## Run the testnet demo
 
 Needs Stellar CLI 30.0.1, Rust 1.94 with `wasm32v1-none`, Node 22.12+.
@@ -122,9 +138,11 @@ What changed vs. standard SEP-57: [docs/integration-notes.md](docs/integration-n
   - The issuer approves credentials as Merkle leaves. There's no signature check in the circuit.
   - The pool is a deposit box (1 share per token), not a money market.
   - No account recovery: `recovery_target` returns `None`.
-- **Mocked:** the KYC issuer. `scripts/demo.mjs` and `scripts/issuer-tree.mjs` play the issuer, with
-  made-up people in `circuits/examples/credentials.json`. Proofs are made in Node (the browser comes next).
-- **Not built yet:** the app (browser proving, wallet connect), a hosted issuer service.
+- **Mocked:** the KYC issuer. `issuer/` is a MOCK KYC provider: it approves whatever birth year,
+  country and tier you type, and the app says so. It never sees the holder's secret, only
+  Poseidon(secret). The app's "demo wallet" is a throwaway testnet keypair kept in the browser tab,
+  so judges can try it without a wallet extension; a real wallet via Stellar Wallets Kit also works.
+- **Not built:** passkey smart wallets, a production trusted setup, real KYC.
 
 ## Credits
 
