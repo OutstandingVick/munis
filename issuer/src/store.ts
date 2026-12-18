@@ -74,7 +74,8 @@ export class FileStore implements Store {
 	}
 }
 
-const RELEASE = "if redis.call('get', KEYS[1]) == ARGV[1] then return redis.call('del', KEYS[1]) else return 0 end"
+const RELEASE =
+	"if redis.call('get', KEYS[1]) == ARGV[1] then return redis.call('del', KEYS[1]) else return 0 end"
 
 export class UpstashStore implements Store {
 	constructor(
@@ -87,21 +88,37 @@ export class UpstashStore implements Store {
 	private async cmd<T>(...args: (string | number)[]): Promise<T> {
 		const r = await fetch(this.url, {
 			method: "POST",
-			headers: { authorization: `Bearer ${this.token}`, "content-type": "application/json" },
+			headers: {
+				authorization: `Bearer ${this.token}`,
+				"content-type": "application/json",
+			},
 			body: JSON.stringify(args),
 		})
 		if (!r.ok) throw new Error(`store error ${r.status}`)
 		return ((await r.json()) as { result: T }).result
 	}
 	async leaves() {
-		const raw = await this.cmd<string[]>("LRANGE", `${this.prefix}:leaves`, 0, -1)
+		const raw = await this.cmd<string[]>(
+			"LRANGE",
+			`${this.prefix}:leaves`,
+			0,
+			-1,
+		)
 		return raw.map((s) => JSON.parse(s) as IssuedLeaf)
 	}
 	async appendLeaf(l: IssuedLeaf) {
-		return (await this.cmd<number>("RPUSH", `${this.prefix}:leaves`, JSON.stringify(l))) - 1
+		return (
+			(await this.cmd<number>(
+				"RPUSH",
+				`${this.prefix}:leaves`,
+				JSON.stringify(l),
+			)) - 1
+		)
 	}
 	async claimFaucet(wallet: string) {
-		return (await this.cmd<number>("SADD", `${this.prefix}:faucet`, wallet)) === 1
+		return (
+			(await this.cmd<number>("SADD", `${this.prefix}:faucet`, wallet)) === 1
+		)
 	}
 	async unclaimFaucet(wallet: string) {
 		await this.cmd("SREM", `${this.prefix}:faucet`, wallet)
@@ -116,8 +133,18 @@ export class UpstashStore implements Store {
 		const key = `${this.prefix}:lock`
 		const token = crypto.randomUUID()
 		const deadline = Date.now() + this.lockWaitMs
-		while ((await this.cmd<string | null>("SET", key, token, "NX", "PX", this.lockTtlMs)) !== "OK") {
-			if (Date.now() > deadline) throw new Error("issuer busy: lock wait timed out")
+		while (
+			(await this.cmd<string | null>(
+				"SET",
+				key,
+				token,
+				"NX",
+				"PX",
+				this.lockTtlMs,
+			)) !== "OK"
+		) {
+			if (Date.now() > deadline)
+				throw new Error("issuer busy: lock wait timed out")
 			await sleep(250)
 		}
 		try {
@@ -130,9 +157,14 @@ export class UpstashStore implements Store {
 
 export function makeStore(kind: "file" | "upstash", dataDir: string): Store {
 	if (kind === "upstash") {
-		const url = process.env.UPSTASH_REDIS_REST_URL ?? process.env.KV_REST_API_URL
-		const token = process.env.UPSTASH_REDIS_REST_TOKEN ?? process.env.KV_REST_API_TOKEN
-		if (!url || !token) throw new Error("upstash store needs UPSTASH_REDIS_REST_URL and UPSTASH_REDIS_REST_TOKEN")
+		const url =
+			process.env.UPSTASH_REDIS_REST_URL ?? process.env.KV_REST_API_URL
+		const token =
+			process.env.UPSTASH_REDIS_REST_TOKEN ?? process.env.KV_REST_API_TOKEN
+		if (!url || !token)
+			throw new Error(
+				"upstash store needs UPSTASH_REDIS_REST_URL and UPSTASH_REDIS_REST_TOKEN",
+			)
 		return new UpstashStore(url, token)
 	}
 	return new FileStore(dataDir)

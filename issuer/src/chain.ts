@@ -1,9 +1,19 @@
 // Minimal Soroban helpers: simulate a view, or sign and submit as the issuer.
-import { Address, Contract, Keypair, TransactionBuilder, nativeToScVal, rpc, scValToNative, xdr } from "@stellar/stellar-sdk"
-import type { Deployment } from "./config.js"
+import {
+	Address,
+	Contract,
+	type Keypair,
+	TransactionBuilder,
+	nativeToScVal,
+	rpc,
+	scValToNative,
+	type xdr,
+} from "@stellar/stellar-sdk"
+import { type Deployment } from "./config.js"
 
 export const addr = (a: string) => new Address(a).toScVal()
-export const u256 = (v: string | bigint) => nativeToScVal(BigInt(v), { type: "u256" })
+export const u256 = (v: string | bigint) =>
+	nativeToScVal(BigInt(v), { type: "u256" })
 export const i128 = (v: bigint) => nativeToScVal(v, { type: "i128" })
 
 export class Chain {
@@ -15,22 +25,37 @@ export class Chain {
 		this.server = new rpc.Server(d.rpcUrl)
 	}
 
-	async view<T>(contractId: string, method: string, ...args: xdr.ScVal[]): Promise<T> {
+	async view<T>(
+		contractId: string,
+		method: string,
+		...args: xdr.ScVal[]
+	): Promise<T> {
 		const source = await this.server.getAccount(this.signer.publicKey())
-		const tx = new TransactionBuilder(source, { fee: "100", networkPassphrase: this.d.networkPassphrase })
+		const tx = new TransactionBuilder(source, {
+			fee: "100",
+			networkPassphrase: this.d.networkPassphrase,
+		})
 			.addOperation(new Contract(contractId).call(method, ...args))
 			.setTimeout(30)
 			.build()
 		const sim = await this.server.simulateTransaction(tx)
-		if (rpc.Api.isSimulationError(sim)) throw new ContractCallError(method, sim.error)
+		if (rpc.Api.isSimulationError(sim))
+			throw new ContractCallError(method, sim.error)
 		return scValToNative(sim.result!.retval) as T
 	}
 
 	/** Sign and submit as the issuer. Callers hold the issuer lock, so sequence numbers never collide. */
-	async send(contractId: string, method: string, ...args: xdr.ScVal[]): Promise<{ hash: string }> {
+	async send(
+		contractId: string,
+		method: string,
+		...args: xdr.ScVal[]
+	): Promise<{ hash: string }> {
 		{
 			const source = await this.server.getAccount(this.signer.publicKey())
-			const tx = new TransactionBuilder(source, { fee: "1000000", networkPassphrase: this.d.networkPassphrase })
+			const tx = new TransactionBuilder(source, {
+				fee: "1000000",
+				networkPassphrase: this.d.networkPassphrase,
+			})
 				.addOperation(new Contract(contractId).call(method, ...args))
 				.setTimeout(60)
 				.build()
@@ -42,9 +67,13 @@ export class Chain {
 			}
 			prepared.sign(this.signer)
 			const sent = await this.server.sendTransaction(prepared)
-			if (sent.status === "ERROR") throw new ContractCallError(method, "rejected by the network")
-			const done = await this.server.pollTransaction(sent.hash, { attempts: 30 })
-			if (done.status !== "SUCCESS") throw new ContractCallError(method, `transaction ${done.status}`)
+			if (sent.status === "ERROR")
+				throw new ContractCallError(method, "rejected by the network")
+			const done = await this.server.pollTransaction(sent.hash, {
+				attempts: 30,
+			})
+			if (done.status !== "SUCCESS")
+				throw new ContractCallError(method, `transaction ${done.status}`)
 			return { hash: sent.hash }
 		}
 	}

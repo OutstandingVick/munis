@@ -1,15 +1,21 @@
 // MOCK KYC issuer: records whatever facts it's given (no identity checks), approves them as a
 // Merkle leaf, and publishes the new root on-chain. The holder's secret never reaches it: the
 // browser sends only Poseidon(secret).
-import { buildTree } from "../../scripts/lib/merkle.mjs"
-import { poseidon } from "../../scripts/lib/hash.mjs"
-import { ISSUER_DEPTH, JURISDICTION_DEPTH, jurisdictionTree, policyId as computePolicyId } from "../../scripts/lib/credential.mjs"
 import policyFile from "../../circuits/examples/policy.json" with { type: "json" }
-import type { Config } from "./config.js"
-import { addr, Chain, ContractCallError, i128, u256 } from "./chain.js"
-import type { Store } from "./store.js"
+import {
+	ISSUER_DEPTH,
+	JURISDICTION_DEPTH,
+	jurisdictionTree,
+	policyId as computePolicyId,
+} from "../../scripts/lib/credential.mjs"
+import { poseidon } from "../../scripts/lib/hash.mjs"
+import { buildTree } from "../../scripts/lib/merkle.mjs"
+import { addr, type Chain, ContractCallError, i128, u256 } from "./chain.js"
+import { type Config } from "./config.js"
+import { type Store } from "./store.js"
 
-export const FR = 21888242871839275222246405745257275088548364400416034343698204186575808495617n
+export const FR =
+	21888242871839275222246405745257275088548364400416034343698204186575808495617n
 const YEAR = 365 * 86400
 
 export type Policy = {
@@ -29,7 +35,12 @@ export class HttpError extends Error {
 	}
 }
 
-export type CredentialRequest = { birthYear: number; jurisdiction: number; tier: number; secretHash: string }
+export type CredentialRequest = {
+	birthYear: number
+	jurisdiction: number
+	tier: number
+	secretHash: string
+}
 
 export class Issuer {
 	readonly policy: Policy = policyFile
@@ -43,13 +54,16 @@ export class Issuer {
 	async policyInfo() {
 		const jTree = await jurisdictionTree(this.policy.jurisdictions)
 		const id = String(await computePolicyId(this.policy))
-		if (id !== this.cfg.deployment.policyId) throw new Error("policy file does not match the deployment")
+		if (id !== this.cfg.deployment.policyId)
+			throw new Error("policy file does not match the deployment")
 		return {
 			...this.policy,
 			policyId: id,
 			jurisdictionSetRoot: String(jTree.root),
 			jurisdictionDepth: JURISDICTION_DEPTH,
-			jurisdictionPaths: Object.fromEntries(this.policy.jurisdictions.map((j, i) => [j, jTree.path(i)])),
+			jurisdictionPaths: Object.fromEntries(
+				this.policy.jurisdictions.map((j, i) => [j, jTree.path(i)]),
+			),
 			issuer: this.cfg.deployment.issuer,
 			contracts: this.cfg.deployment.contracts,
 		}
@@ -59,12 +73,25 @@ export class Issuer {
 		const b = (body ?? {}) as Record<string, unknown>
 		const int = (k: string, min: number, max: number) => {
 			const v = Number(b[k])
-			if (!Number.isInteger(v) || v < min || v > max) throw new HttpError(400, "BadRequest", `${k} must be an integer in [${min}, ${max}]`)
+			if (!Number.isInteger(v) || v < min || v > max)
+				throw new HttpError(
+					400,
+					"BadRequest",
+					`${k} must be an integer in [${min}, ${max}]`,
+				)
 			return v
 		}
 		const secretHash = String(b.secretHash ?? "")
-		if (!/^\d{1,78}$/.test(secretHash) || BigInt(secretHash) === 0n || BigInt(secretHash) >= FR) {
-			throw new HttpError(400, "BadRequest", "secretHash must be a field element (decimal string)")
+		if (
+			!/^\d{1,78}$/.test(secretHash) ||
+			BigInt(secretHash) === 0n ||
+			BigInt(secretHash) >= FR
+		) {
+			throw new HttpError(
+				400,
+				"BadRequest",
+				"secretHash must be a field element (decimal string)",
+			)
 		}
 		return {
 			birthYear: int("birthYear", 1900, new Date().getUTCFullYear()),
@@ -81,9 +108,16 @@ export class Issuer {
 	issue(req: CredentialRequest) {
 		return this.store.withLock(async () => {
 			const credentialExpiry = Math.floor(Date.now() / 1000) + YEAR
-			const leaf = await poseidon([req.birthYear, req.jurisdiction, req.tier, credentialExpiry, req.secretHash])
+			const leaf = await poseidon([
+				req.birthYear,
+				req.jurisdiction,
+				req.tier,
+				credentialExpiry,
+				req.secretHash,
+			])
 			const existing = await this.store.leaves()
-			if (existing.length >= 2 ** ISSUER_DEPTH) throw new HttpError(503, "TreeFull", "issuer tree is full")
+			if (existing.length >= 2 ** ISSUER_DEPTH)
+				throw new HttpError(503, "TreeFull", "issuer tree is full")
 			const leaves = [...existing.map((l) => BigInt(l.leaf)), leaf]
 			const tree = await buildTree(leaves, ISSUER_DEPTH)
 			const index = leaves.length - 1
@@ -96,7 +130,12 @@ export class Issuer {
 			)
 			await this.store.appendLeaf({ leaf: String(leaf), issuedAt: Date.now() })
 			return {
-				credential: { birthYear: req.birthYear, jurisdiction: req.jurisdiction, tier: req.tier, credentialExpiry },
+				credential: {
+					birthYear: req.birthYear,
+					jurisdiction: req.jurisdiction,
+					tier: req.tier,
+					credentialExpiry,
+				},
 				leafIndex: index,
 				leaf: String(leaf),
 				issuerRoot: String(tree.root),
@@ -109,18 +148,40 @@ export class Issuer {
 	/** Mint demo MTB to a wallet that already holds a valid pass. Once per wallet. */
 	async faucet(wallet: string) {
 		const { registry, token } = this.cfg.deployment.contracts
-		const eligible = await this.chain.view<boolean>(registry, "is_eligible", addr(wallet), u256(this.cfg.deployment.policyId))
-		if (!eligible) throw new HttpError(403, "NotEligible", "this wallet has no valid Munis pass yet: prove first")
-		if (!(await this.store.claimFaucet(wallet))) throw new HttpError(409, "AlreadyClaimed", "this wallet already received demo T-bills")
+		const eligible = await this.chain.view<boolean>(
+			registry,
+			"is_eligible",
+			addr(wallet),
+			u256(this.cfg.deployment.policyId),
+		)
+		if (!eligible)
+			throw new HttpError(
+				403,
+				"NotEligible",
+				"this wallet has no valid Munis pass yet: prove first",
+			)
+		if (!(await this.store.claimFaucet(wallet)))
+			throw new HttpError(
+				409,
+				"AlreadyClaimed",
+				"this wallet already received demo T-bills",
+			)
 		try {
 			const amount = this.cfg.limits.faucetAmount
 			const { hash } = await this.store.withLock(() =>
-				this.chain.send(token, "mint", addr(wallet), i128(amount), addr(this.cfg.deployment.issuer)),
+				this.chain.send(
+					token,
+					"mint",
+					addr(wallet),
+					i128(amount),
+					addr(this.cfg.deployment.issuer),
+				),
 			)
 			return { amount: String(amount), tx: hash }
 		} catch (e) {
 			await this.store.unclaimFaucet(wallet)
-			if (e instanceof ContractCallError) throw new HttpError(502, "MintFailed", e.message)
+			if (e instanceof ContractCallError)
+				throw new HttpError(502, "MintFailed", e.message)
 			throw e
 		}
 	}
