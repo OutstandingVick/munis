@@ -90,6 +90,21 @@ redeploying (you need the issuer key for `publish_root`, so redeploy if you're n
 
 What changed vs. standard SEP-57: [docs/integration-notes.md](docs/integration-notes.md).
 
+## Security notes
+
+- **Verifying key fixed at deploy.** `munis_registry` stores the key in its constructor. Nobody can
+  pass their own key per call (SDF's example takes it as an argument).
+- **Wallet binding.** The proof's `walletHash` must equal `Poseidon(addr_hi, addr_lo)` of the `wallet`
+  argument, and `wallet.require_auth()` must pass. A proof seen on-chain can't be reused by another wallet.
+- **Canonical public inputs.** The SDK reduces field elements mod r, so `nullifier + r` would verify
+  like `nullifier` but be stored differently. `prove` rejects any public input ≥ r (`NonCanonicalInput`).
+- **Nullifiers.** `Poseidon(secret, policyId)`: one pass per credential per policy. Revoking a pass
+  keeps its nullifier used. Archived nullifiers still block reuse (see docs/costs.md).
+- **Root history.** A proof must use one of the issuer's last 10 roots, so a newly issued credential
+  doesn't invalidate proofs in flight, and old roots age out.
+- **Trusted setup.** Local, single contributor: whoever ran `scripts/setup.sh` could forge proofs.
+  Testnet demo only. Production needs a multi-party ceremony.
+
 ## What's real vs. mocked
 
 - **Real, on testnet:** the whole flow. A wallet proves eligibility with Groth16, verified
