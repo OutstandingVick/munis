@@ -11,23 +11,24 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - uses: dtolnay/rust-toolchain@1.94.1
+        with:
+          components: rustfmt, clippy
       - uses: Swatinem/rust-cache@v2
+      - run: cargo fmt --all --check
+      - run: cargo clippy --workspace --all-targets -- -D warnings
       - run: cargo test --workspace
 
   frontend:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-      - uses: dtolnay/rust-toolchain@1.94.1
-        with:
-          targets: wasm32v1-none
-      - uses: Swatinem/rust-cache@v2
-      - uses: stellar/stellar-cli@v30.0.1
       - uses: actions/setup-node@v4
         with:
           node-version: 22
           cache: npm
       - run: npm ci
+      - run: npm run lint --workspace app
+      - run: npx prettier --check app/src
       - run: npm run build
 
   zk:
@@ -60,4 +61,6 @@ jobs:
           cache: npm
       - run: npm ci
       - run: npm run typecheck --workspace issuer
+      - run: npm run lint --workspace issuer
+      - run: npx prettier --check issuer/src issuer/test api
       - run: npm test --workspace issuer
