@@ -16,7 +16,8 @@
     "zk:test": "npm run zk:parity && node --test circuits/test/eligibility.test.mjs",
     "deploy": "./scripts/deploy.sh",
     "demo": "node scripts/demo.mjs",
-    "demo:local": "./scripts/demo-local.sh"
+    "demo:local": "./scripts/demo-local.sh",
+    "check:live": "node scripts/check-live.mjs"
   },
   "workspaces": [
     "app",
