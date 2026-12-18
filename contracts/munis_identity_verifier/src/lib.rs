@@ -19,6 +19,7 @@ use soroban_sdk::{
 /// The one munis_registry function this verifier calls.
 #[contractclient(name = "MunisRegistryClient")]
 pub trait MunisRegistry {
+    /// See `munis_registry::is_eligible`.
     fn is_eligible(env: Env, wallet: Address, policy_id: U256) -> bool;
 }
 
@@ -41,6 +42,8 @@ pub struct MunisIdentityVerifier;
 
 #[contractimpl]
 impl MunisIdentityVerifier {
+    /// Bind this adapter to a Munis registry and one policy. A token's identity checks then mean
+    /// "holds a valid pass for this policy".
     pub fn __constructor(env: Env, registry: Address, policy_id: U256) {
         let s = env.storage().instance();
         s.set(&DataKey::Registry, &registry);
@@ -64,6 +67,7 @@ impl MunisIdentityVerifier {
         None
     }
 
+    /// The registry and policy this adapter checks.
     pub fn config(env: Env) -> (Address, U256) {
         let s = env.storage().instance();
         (
