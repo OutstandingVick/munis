@@ -54,7 +54,7 @@ test("issued credential + returned path prove against the published root", async
 	const secret = 987654321n
 	const res = await post(app, "/credential", { birthYear: 1990, jurisdiction: 566, tier: 2, secretHash: String(await poseidon([secret])) })
 	assert.equal(res.status, 200)
-	const body = (await res.json()) as Record<string, any>
+	const body = (await res.json()) as { credential: { birthYear: number; jurisdiction: number; tier: number; credentialExpiry: number }; issuerRoot: string; pathElements: string[]; pathIndices: number[] }
 	assert.deepEqual(chain.sent.map((s) => s.method), ["publish_root"])
 	assert.equal(body.pathElements.length, 16)
 	// The secret was never sent; the holder combines it with the returned path.
