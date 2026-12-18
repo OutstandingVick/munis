@@ -6,7 +6,7 @@
 //  2. The mock issuer approves a credential for A's holder. The holder keeps the secret and
 //     gives the issuer only Poseidon(secret). The issuer builds the tree and publishes the root.
 //  3. A proves eligibility in Node (Groth16) and submits the proof: munis_registry.prove.
-//  4. The admin mints MTB to A; A deposits into the pool.
+//  4. The issuer (token manager) mints MTB to A; A deposits into the pool.
 //  5. B has no pass: minting MTB to B and A sending MTB to B are both rejected by the token.
 import { execFileSync, spawnSync } from "node:child_process";
 import { readFileSync } from "node:fs";
@@ -88,12 +88,12 @@ invoke("munis-demo-a", registry, "prove", { wallet: A, policy_id: cfg.policyId, 
 invoke(ADMIN_KEY, registry, "is_eligible", { wallet: A, policy_id: cfg.policyId }, "is_eligible(A)", { view: true });
 
 console.log("\n4. A receives MTB and deposits into the pool");
-invoke(ADMIN_KEY, token, "mint", { to: A, amount: "1000", operator: cfg.admin }, "token.mint(A, 1000)");
+invoke(ISSUER_KEY, token, "mint", { to: A, amount: "1000", operator: cfg.issuer }, "token.mint(A, 1000)");
 invoke("munis-demo-a", pool, "deposit", { from: A, amount: "600" }, "pool.deposit(A, 600)");
 invoke(ADMIN_KEY, pool, "balance_of", { user: A }, "pool.balance_of(A)", { view: true });
 
 console.log("\n5. B has no pass: the token itself rejects it");
-invoke(ADMIN_KEY, token, "mint", { to: B, amount: "1000", operator: cfg.admin }, "token.mint(B, 1000)", { expectFail: true });
+invoke(ISSUER_KEY, token, "mint", { to: B, amount: "1000", operator: cfg.issuer }, "token.mint(B, 1000)", { expectFail: true });
 invoke("munis-demo-a", token, "transfer", { from: A, to: B, amount: "100" }, "token.transfer(A → B, 100)", { expectFail: true });
 
 console.log("\nSummary");

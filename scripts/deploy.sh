@@ -4,7 +4,7 @@
 #   OZ compliance + OZ RWA token "Munis Demo T-Bill" (MTB), identity verifier = Munis
 #   munis_identity_verifier (registry + example policy)
 #   demo_pool, approved by the issuer
-# Registers the issuer and the example policy. The issuer root is published by `npm run demo`.
+# Registers the issuer and the example policy. The issuer is the token manager, so it can mint demo MTB. The issuer root is published by `npm run demo`.
 # Writes deployments/<network>.json for the demo and the frontend. Re-run to redeploy (~2 min).
 set -euo pipefail
 cd "$(dirname "$0")/.."
@@ -43,7 +43,7 @@ IDV=$(deploy $W/munis_identity_verifier.wasm --registry "$REGISTRY" --policy_id 
 step "deploy OZ compliance and MTB token"
 COMPLIANCE=$(deploy $V/rwa_compliance_example.wasm --admin "$ADMIN" --manager "$ADMIN")
 TOKEN=$(deploy $V/rwa_token_example.wasm --name "Munis Demo T-Bill" --symbol MTB \
-  --admin "$ADMIN" --manager "$ADMIN" --compliance "$COMPLIANCE" --identity_verifier "$IDV")
+  --admin "$ADMIN" --manager "$ISSUER" --compliance "$COMPLIANCE" --identity_verifier "$IDV")
 invoke "$ADMIN_KEY" --id "$COMPLIANCE" -- bind_tokens --tokens "[\"$TOKEN\"]" --operator "$ADMIN"
 
 step "deploy demo_pool and approve it"
