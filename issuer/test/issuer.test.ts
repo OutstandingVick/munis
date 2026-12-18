@@ -36,7 +36,7 @@ function setup(limits: Partial<Config["limits"]> = {}) {
 		deployment,
 		issuerKeypair: Keypair.random(),
 		port: 0,
-		allowedOrigin: "*",
+		allowedOrigins: ["http://localhost:5173"],
 		store: "file",
 		dataDir: mkdtempSync(join(tmpdir(), "issuer-")),
 		limits: { credentialsPerIpPerHour: 10, credentialsPerHour: 200, faucetAmount: 1000n, ...limits },
@@ -52,7 +52,7 @@ const post = (app: ReturnType<typeof makeApp>, path: string, body: unknown, ip =
 test("issued credential + returned path prove against the published root", async () => {
 	const { app, chain } = setup()
 	const secret = 987654321n
-	const res = await post(app, "/credential", { birthYear: 1990, jurisdiction: 566, tier: 2, secretHash: String(await poseidon([secret])) })
+	const res = await post(app, "/api/credential", { birthYear: 1990, jurisdiction: 566, tier: 2, secretHash: String(await poseidon([secret])) })
 	assert.equal(res.status, 200)
 	const body = (await res.json()) as { credential: { birthYear: number; jurisdiction: number; tier: number; credentialExpiry: number }; issuerRoot: string; pathElements: string[]; pathIndices: number[] }
 	assert.deepEqual(chain.sent.map((s) => s.method), ["publish_root"])
@@ -75,7 +75,7 @@ test("issued credential + returned path prove against the published root", async
 test("second credential lands at index 1 and the tree persists", async () => {
 	const { app, issuer } = setup()
 	for (const s of [1n, 2n]) {
-		await post(app, "/credential", { birthYear: 1990, jurisdiction: 566, tier: 2, secretHash: String(await poseidon([s])) })
+		await post(app, "/api/credential", { birthYear: 1990, jurisdiction: 566, tier: 2, secretHash: String(await poseidon([s])) })
 	}
 	assert.equal((await new FileStore(issuer.cfg.dataDir).leaves()).length, 2)
 })
@@ -88,7 +88,7 @@ test("bad input is rejected", async () => {
 		{ birthYear: 1800, jurisdiction: 566, tier: 2, secretHash: "5" },
 		{ birthYear: 1990, jurisdiction: 566, tier: 2.5, secretHash: "5" },
 	]) {
-		assert.equal((await post(app, "/credential", bad)).status, 400)
+		assert.equal((await post(app, "/api/credential", bad)).status, 400)
 	}
 	assert.equal(chain.sent.length, 0)
 })
@@ -96,22 +96,42 @@ test("bad input is rejected", async () => {
 test("per-IP rate limit", async () => {
 	const { app } = setup({ credentialsPerIpPerHour: 2 })
 	const ok = { birthYear: 1990, jurisdiction: 566, tier: 2, secretHash: "5" }
-	assert.equal((await post(app, "/credential", ok)).status, 200)
-	assert.equal((await post(app, "/credential", ok)).status, 200)
-	assert.equal((await post(app, "/credential", ok)).status, 429)
-	assert.equal((await post(app, "/credential", ok, "5.6.7.8")).status, 200)
+	assert.equal((await post(app, "/api/credential", ok)).status, 200)
+	assert.equal((await post(app, "/api/credential", ok)).status, 200)
+	assert.equal((await post(app, "/api/credential", ok)).status, 429)
+	assert.equal((await post(app, "/api/credential", ok, "5.6.7.8")).status, 200)
 })
 
 test("faucet: only eligible wallets, once each", async () => {
 	const { app, chain } = setup()
 	const w = Keypair.random().publicKey()
-	assert.equal((await post(app, "/faucet", { wallet: w })).status, 403)
+	assert.equal((await post(app, "/api/faucet", { wallet: w })).status, 403)
 	chain.eligible.add(w)
-	const r = await post(app, "/faucet", { wallet: w })
+	const r = await post(app, "/api/faucet", { wallet: w })
 	assert.equal(r.status, 200)
 	assert.deepEqual(chain.sent.map((s) => s.method), ["mint"])
-	assert.equal((await post(app, "/faucet", { wallet: w })).status, 409)
-	assert.equal((await post(app, "/faucet", { wallet: "nope" })).status, 400)
+	assert.equal((await post(app, "/api/faucet", { wallet: w })).status, 409)
+	assert.equal((await post(app, "/api/faucet", { wallet: "nope" })).status, 400)
+})
+
+test("CORS allows only configured origins", async () => {
+	const { app } = setup()
+	const ok = await app.request("/api/health", { headers: { origin: "http://localhost:5173" } })
+	assert.equal(ok.headers.get("access-control-allow-origin"), "http://localhost:5173")
+	const no = await app.request("/api/health", { headers: { origin: "https://evil.example" } })
+	assert.equal(no.headers.get("access-control-allow-origin"), null)
+})
+
+test("concurrent credentials are serialized: each root includes every earlier leaf", async () => {
+	const { app, issuer } = setup()
+	const reqs = await Promise.all(
+		[11n, 12n, 13n].map(async (s, i) =>
+			post(app, "/api/credential", { birthYear: 1990, jurisdiction: 566, tier: 2, secretHash: String(await poseidon([s])) }, `9.9.9.${i}`),
+		),
+	)
+	const bodies = (await Promise.all(reqs.map((r) => r.json()))) as { leafIndex: number }[]
+	assert.deepEqual(bodies.map((b) => b.leafIndex).sort(), [0, 1, 2])
+	assert.equal((await issuer.store.leaves()).length, 3)
 })
 
 test.after(async () => {
