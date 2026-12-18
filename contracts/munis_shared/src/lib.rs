@@ -42,5 +42,6 @@ pub fn wallet_hash(env: &Env, address: &Address) -> U256 {
         U256::from_be_bytes(env, &b)
     };
     let inputs = soroban_sdk::vec![env, half(0..16), half(16..32)];
-    poseidon(env, &inputs)
+    // Width 3 directly (not `poseidon`), so contracts only link one parameter table.
+    poseidon_hash::<3, Bn254Fr>(env, &inputs)
 }
