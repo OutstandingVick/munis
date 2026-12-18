@@ -1,149 +1,185 @@
 # Munis
 
-Private compliance for Stellar RWAs: a wallet proves on-chain, with a Groth16 proof, that a trusted issuer approved it for a SEP-57 token's policy, without publishing who it is.
+**Private eligibility for regulated tokens on Stellar.** A zero-knowledge identity verifier for
+SEP-57 (OpenZeppelin RWA) tokens: a wallet proves it is allowed to hold the token without putting
+who it is on-chain.
 
-Built during **Stellar Hacks: Full Orbit (Dec 14–29, 2026)**.
+[![CI](https://github.com/OutstandingVick/munis/actions/workflows/ci.yml/badge.svg)](https://github.com/OutstandingVick/munis/actions/workflows/ci.yml)
+[![License: Apache-2.0](https://img.shields.io/badge/license-Apache--2.0-blue.svg)](LICENSE)
+![Stellar testnet](https://img.shields.io/badge/Stellar-testnet-black)
 
-## Why
+**Live demo:** LIVE_URL (testnet, no wallet needed) · **Video:** _coming soon_ · **For AI judges:** [AGENTS.md](AGENTS.md)
 
-SEP-57 (T-REX) tokens keep a public identity registry: wallet → identity contract → country and KYC claims. Every verified holder's identity and positions are public. Institutions won't hold Stellar RWAs from wallets that publish their identity. Munis lets them prove compliance without exposing their book.
+## The problem
 
-## Repo layout
+SEP-57 (T-REX) tokens check every holder against an on-chain identity registry. That registry
+links each verified wallet to an identity contract and a country code that anyone can read, so
+every holder's wallets, positions and jurisdiction are public, and every wallet they use links back to
+the same identity. Institutions won't hold tokenized T-bills or funds from wallets that publish
+their book and their clients to competitors.
 
-| Path | What |
-|---|---|
-| `contracts/` | Soroban contracts (Rust, SDK 30): `munis_verifier`, later `munis_registry`, `demo_pool` |
-| `circuits/` | Circom circuits and the Groth16 setup |
-| `scripts/` | Proof conversion, deploy and demo scripts |
-| `issuer/` | Mock KYC issuer (coming) |
-| `app/`, `app-lib/` | Frontend (Scaffold Stellar, React + Vite) |
-| `docs/` | Testnet contract IDs and transaction hashes, integration notes |
+## What Munis does
 
-## Design notes
+Munis is a ZK identity verifier that plugs into SEP-57. Issuers keep doing KYC off-chain, and the
+token stays the **standard, unmodified OpenZeppelin RWA token**. Munis replaces the public identity
+lookup with a proof:
 
-- **OpenZeppelin pinned to a commit.** The crates.io release of OpenZeppelin Stellar Contracts
-  (0.8.0) only supports soroban-sdk 28. SDK 30 support is on their `main` branch, so the
-  workspace pins `stellar-tokens` and friends to commit
-  [`c7e9cc84`](https://github.com/OpenZeppelin/stellar-contracts/commit/c7e9cc845ccffc21a4caf24fca02eb84727db66f).
-  Move to the next release once it ships.
-- **The verifier stores its verifying key at deploy.** SDF's example takes the verifying key as a
-  call argument. That lets any caller check a proof against a key they generated themselves,
-  so a "valid proof" means nothing. `munis_verifier` takes the key once in its constructor and
-  only verifies against that.
-- **Frontend clients are generated with stellar-cli 30.** `stellar-scaffold` 0.0.34 is built on
-  stellar-cli 28 and can't compile SDK 30 contracts, so `scripts/build-clients.sh` generates
-  `app-lib/clients` instead (`npm start` and `npm run build` run it for you).
+1. A KYC issuer approves a holder's facts (birth year, country, investor tier) as a leaf in a
+   Merkle tree and publishes only the **root** on-chain.
+2. The holder proves in their browser (Groth16, ~0.5 s) that their leaf satisfies a policy such as
+   "18+, in NG/GB/DE/FR/CH, professional tier or above", bound to their wallet.
+3. `munis_registry` verifies the proof **on-chain** and stores a **pass**: policy, expiry, issuer, nullifier.
+   No birth year, no country, no name.
+4. The token's identity check asks Munis "does this wallet hold a valid pass?" on every mint and transfer.
 
-## How the proof works
+## Who it's for
 
-`circuits/eligibility.circom` (Circom 2, Groth16 on BN254). Public inputs, in order:
+Issuers of regulated real-world assets on Stellar (tokenized T-bills, funds, private credit), and
+the institutional desks and DeFi pools they want as holders.
 
-| # | Input | Meaning |
-|---|---|---|
-| 0 | `policyId` | `Poseidon(maxBirthYear, jurisdictionSetRoot, minTier)` |
-| 1 | `walletHash` | `Poseidon(addr_hi, addr_lo)` of the wallet that submits the proof |
-| 2 | `nullifier` | `Poseidon(credentialSecret, policyId)`: one pass per credential per policy |
-| 3 | `expiry` | pass expiry, at most the credential's expiry |
-| 4 | `issuerRoot` | Merkle root (depth 16) of credentials the issuer approved |
+**Why not an allowlist or the OZ identity registry?** Both publish the list: an allowlist shows
+exactly which wallets are verified, and the OZ registry adds each holder's identity contract and country.
+Munis enforces the same rules while the chain only learns "this wallet passed this policy until this date".
 
-The issuer approves `leaf = Poseidon(birthYear, jurisdiction, tier, credentialExpiry, Poseidon(secret))`.
-The holder keeps `secret`, so the issuer can't link nullifiers to people. The circuit proves
-the leaf is in `issuerRoot`, `birthYear <= maxBirthYear`, the jurisdiction is in the policy's
-set (Merkle depth 8), `tier >= minTier`, and `expiry <= credentialExpiry`.
+## Demo in 60 seconds
 
-Every hash is checked to match across the circuit, TypeScript (`scripts/lib`) and Rust
-(`contracts/munis_shared`). See the parity tests.
+![What the chain sees: standard SEP-57 vs Munis](docs/assets/04-chain-sees.jpg)
 
-```bash
-npm ci
-npm run zk:test    # hash parity + 10 circuit tests (uses committed keys)
-npm run zk:prove   # proof for example credential "alice"
-npm run zk:setup   # recompile + new trusted setup (requires circom 2.2; changes the keys)
-cargo test         # contract tests
-```
+On the [live demo](LIVE_URL):
 
-## Try it
-
-![Munis guided flow](docs/assets/01-start.jpg)
-
-```bash
-npm run demo:local
-```
-
-Then open http://localhost:5173 and click **Use a demo wallet**. Details in [AGENTS.md](AGENTS.md).
-The flow: connect, get a mock credential, prove in the browser (~0.5 s, 10 MB keys cached after
-the first run), get demo T-bills, deposit, then see what the chain stores and try to break it.
+1. **Use a demo wallet** (or connect Freighter on testnet) and fund it with Friendbot.
+2. **Get a credential** from the mock KYC issuer: pick "Eligible fund desk".
+3. **Prove eligibility**: the proof is made in your browser and checked on-chain by `munis_registry`.
+4. **Get demo T-bills** (MTB) and **deposit** 600 into the pool.
+5. **What the chain sees**: standard SEP-57 next to your Munis pass, with stellar.expert links.
+6. **Try to break it**: replay the proof, use it for another wallet, send MTB to an unverified wallet.
+   Each one fails with a named contract error.
 
 | Proved and invested | Try to break it |
 | --- | --- |
 | ![](docs/assets/02-proved.jpg) | ![](docs/assets/03-break-it.jpg) |
 
-## Run the testnet demo
+## Architecture
 
-Needs Stellar CLI 30.0.1, Rust 1.94 with `wasm32v1-none`, Node 22.12+.
-
-```bash
-npm ci
-cp .env.example .env
-stellar keys generate munis-deployer --network testnet --fund
-npm run deploy   # registry, identity verifier, OZ token + compliance, pool (~1.5 min)
-npm run demo     # wallet A proves and deposits MTB; wallet B is rejected by the token (~1 min)
+```mermaid
+flowchart LR
+  I["KYC issuer<br/>(mock, api/)"] -- "leaf per approved holder" --> T["Merkle tree<br/>(depth 16)"]
+  T -- "publish_root" --> R
+  H["Holder's browser"] -- "secret + Merkle path" --> C["eligibility.circom<br/>Groth16 prover"]
+  C -- "proof + 5 public inputs" --> R["munis_registry<br/>verify on-chain, store pass"]
+  R -- "is_eligible" --> A["munis_identity_verifier<br/>(SEP-57 adapter)"]
+  A -- "verify_identity" --> K["OZ RWA token (MTB)<br/>unmodified"]
+  K -- "transfer" --> P["demo_pool"]
 ```
 
-`npm run deploy` writes `deployments/testnet.json`. The committed copy points at the live
-deployment listed in [docs/testnet.md](docs/testnet.md), so `npm run demo` also works without
-redeploying (you need the issuer key for `publish_root`, so redeploy if you're not the deployer).
+| Contract | Job |
+| --- | --- |
+| `munis_registry` | Issuers, root history (last 10), policies, nullifiers, passes. `prove` verifies Groth16 on-chain with BN254 host functions. |
+| `munis_identity_verifier` | Implements the OZ RWA identity-verifier interface: `verify_identity` passes only if the registry says the account is eligible. |
+| OZ RWA token + compliance | Unmodified OpenZeppelin examples, built from commit `c7e9cc84` (vendored wasm with checksums). |
+| `demo_pool` | A deposit pool for MTB. The issuer approves it in the registry so it can hold the token. |
+| `munis_shared` | Poseidon, walletHash and Groth16 verification shared by the contracts. |
 
-## Contracts
+Circuit public inputs, in order: `policyId`, `walletHash`, `nullifier`, `expiry`, `issuerRoot`.
+`policyId = Poseidon(maxBirthYear, jurisdictionSetRoot, minTier)`;
+`leaf = Poseidon(birthYear, jurisdiction, tier, credentialExpiry, Poseidon(secret))`;
+`nullifier = Poseidon(secret, policyId)`; `walletHash = Poseidon(addr_hi, addr_lo)`.
 
-| Contract | What it does |
-|---|---|
-| `munis_registry` | Issuers, root history (last 10), policies, nullifiers, passes. `prove` verifies the Groth16 proof on-chain; `is_eligible` answers the token |
-| `munis_identity_verifier` | The OZ RWA token's identity verifier: one per (token, policy), calls `is_eligible` |
-| `demo_pool` | Deposit/withdraw MTB. No checks of its own: the token checks both sides |
-| `munis_verifier` | Standalone Groth16 verifier (Phase 0/1). The registry shares its code |
-| `contracts/vendor/oz` | OpenZeppelin RWA token and compliance wasm, unmodified, from the pinned commit |
+## What's built on 2026 Stellar
 
-What changed vs. standard SEP-57: [docs/integration-notes.md](docs/integration-notes.md).
+- **BN254 pairing and Poseidon host functions** (Protocol 25): Groth16 verified on-chain for ~34M
+  instructions, Poseidon matching circomlib bit for bit.
+- **soroban-sdk 30 / Protocol 30** contracts, with `soroban-poseidon`.
+- **OpenZeppelin Stellar RWA (SEP-57)** token and compliance, unmodified.
+- **Stellar Wallets Kit** for Freighter and other wallets, plus a built-in testnet demo wallet.
+- **stellar-sdk 17** runtime contract clients (`contract.Client.from`), no code generation.
+
+## How to run
+
+**Fastest:** open the [live demo](LIVE_URL).
+
+**Locally against testnet** (Node 22+, Rust 1.94.1 with `wasm32v1-none`, stellar-cli 30):
+
+```bash
+npm run demo:local
+```
+
+Opens the app on http://localhost:5173 with the issuer on :8787. In a fresh clone it first deploys
+your own contracts to testnet. **Headless end to end** (two fresh wallets, proving in Node):
+
+```bash
+npm run demo
+```
+
+Tests: `cargo test --workspace`, `npm run zk:test`, `npm test --workspace issuer`.
+Every command is listed in [AGENTS.md](AGENTS.md). Browser proving benchmark: `/bench`.
+
+## Testnet
+
+| Contract | ID |
+| --- | --- |
+| munis_registry | [`CB63IKWALMTCG7Z5POCKWGA5N76YVYQ4UTU3I6UCH7J243EAIGFOW5JD`](https://stellar.expert/explorer/testnet/contract/CB63IKWALMTCG7Z5POCKWGA5N76YVYQ4UTU3I6UCH7J243EAIGFOW5JD) |
+| munis_identity_verifier | [`CDDKOPRFYE6UUZFFI5N4QMZQDPNQVIHS5LS43ZL2NANC7XMGRDIA6XLA`](https://stellar.expert/explorer/testnet/contract/CDDKOPRFYE6UUZFFI5N4QMZQDPNQVIHS5LS43ZL2NANC7XMGRDIA6XLA) |
+| MTB token (OZ RWA) | [`CBX3RDF3AGHJFBM7I4CVC7S3R477QRZB2NWAZYFIDAQ5H2CZP7C3JBWV`](https://stellar.expert/explorer/testnet/contract/CBX3RDF3AGHJFBM7I4CVC7S3R477QRZB2NWAZYFIDAQ5H2CZP7C3JBWV) |
+| OZ compliance | [`CCW4ISRKVLPSERRADK3W2VFOVVYGWYQTPBWO4FO7YBWG3TNZSUY664IY`](https://stellar.expert/explorer/testnet/contract/CCW4ISRKVLPSERRADK3W2VFOVVYGWYQTPBWO4FO7YBWG3TNZSUY664IY) |
+| demo_pool | [`CDO4WO7OV3PRHP4DGTQBMAFJWIWSDQONLHV7HDZD6L5NJO2DFH2S3DMQ`](https://stellar.expert/explorer/testnet/contract/CDO4WO7OV3PRHP4DGTQBMAFJWIWSDQONLHV7HDZD6L5NJO2DFH2S3DMQ) |
+
+The IDs are also in [deployments/testnet.json](deployments/testnet.json). The live-run tx hashes and every
+earlier deployment are in [docs/testnet.md](docs/testnet.md).
 
 ## Security notes
 
-- **Verifying key fixed at deploy.** `munis_registry` stores the key in its constructor. Nobody can
-  pass their own key per call (SDF's example takes it as an argument).
-- **Wallet binding.** The proof's `walletHash` must equal `Poseidon(addr_hi, addr_lo)` of the `wallet`
-  argument, and `wallet.require_auth()` must pass. A proof seen on-chain can't be reused by another wallet.
-- **Canonical public inputs.** The SDK reduces field elements mod r, so `nullifier + r` would verify
-  like `nullifier` but be stored differently. `prove` rejects any public input ≥ r (`NonCanonicalInput`).
-- **Nullifiers.** `Poseidon(secret, policyId)`: one pass per credential per policy. Revoking a pass
-  keeps its nullifier used. Archived nullifiers still block reuse (see docs/costs.md).
-- **Root history.** A proof must use one of the issuer's last 10 roots, so a newly issued credential
-  doesn't invalidate proofs in flight, and old roots age out.
-- **Trusted setup.** Local, single contributor: whoever ran `scripts/setup.sh` could forge proofs.
-  Testnet demo only. Production needs a multi-party ceremony.
+- **Verifying key fixed at deploy.** The registry stores it in its constructor; nobody can verify
+  against a key of their own choosing (SDF's example takes the key as a call argument).
+- **Wallet binding.** The proof's `walletHash` must equal the hash of the `wallet` argument, and
+  `wallet.require_auth()` must pass. A proof seen on-chain is useless to another wallet (`WalletMismatch`).
+- **Canonical inputs.** The host reduces field elements mod r, so `x + r` would verify like `x`.
+  `prove` rejects any public input ≥ r (`NonCanonicalInput`).
+- **Nullifiers.** `Poseidon(secret, policyId)`: one pass per credential per policy (`NullifierUsed`).
+  A nullifier's TTL outlives its pass by 30 days, and a test shows an archived nullifier still blocks
+  reuse (`contracts/munis_tests/tests/archival.rs`).
+- **Root history.** Proofs must use one of the issuer's last 10 roots: new credentials don't break proofs in flight.
+- **Revocation.** The issuer or admin can revoke a pass; its nullifier stays used.
+- **Issuer key.** Held only in the hosting environment (`ISSUER_SECRET`), never logged or returned.
+  The holder's secret never leaves the browser: the issuer only sees `Poseidon(secret)`.
 
 ## What's real vs. mocked
 
-- **Real, on testnet:** the whole flow. A wallet proves eligibility with Groth16, verified
-  on-chain by `munis_registry`. The unmodified OpenZeppelin RWA token asks Munis on every
-  mint and transfer, and blocks wallets without a pass. An issuer-approved pool holds the
-  token. See [docs/testnet.md](docs/testnet.md).
-- **Simplified:**
-  - The trusted setup is a **local, one-contributor** Powers of Tau and phase 2
-    (`scripts/setup.sh`). Whoever ran it could forge proofs. Fine for a testnet demo,
-    not for production.
-  - Age is checked in whole years. The policy fixes `maxBirthYear` (policy year − minimum age), so
-    policies are tied to a year and must be re-registered each year.
-  - One pass per credential per policy (enforced by the nullifier). Moving to a new wallet needs
-    the issuer to re-issue the credential with a new secret: revoking a pass keeps its nullifier used.
-  - The issuer approves credentials as Merkle leaves. There's no signature check in the circuit.
-  - The pool is a deposit box (1 share per token), not a money market.
-  - No account recovery: `recovery_target` returns `None`.
-- **Mocked:** the KYC issuer. `issuer/` is a MOCK KYC provider: it approves whatever birth year,
-  country and tier you type, and the app says so. It never sees the holder's secret, only
-  Poseidon(secret). The app's "demo wallet" is a throwaway testnet keypair kept in the browser tab,
-  so judges can try it without a wallet extension; a real wallet via Stellar Wallets Kit also works.
-- **Not built:** passkey smart wallets, a production trusted setup, real KYC.
+- **Real, on testnet:** on-chain Groth16 verification, passes, nullifiers, the unmodified OZ RWA token
+  enforcing Munis on every mint and transfer, the pool, browser proving, wallet-signed transactions.
+- **Mocked:** the KYC issuer. It approves whatever birth year, country and tier you type, and the app says so.
+- **Demo wallet:** a throwaway testnet keypair kept in your browser tab, so you can try it without an extension.
+- **Testnet only, unaudited.**
+- **Trusted setup:** local, single contributor. Whoever ran it could forge proofs. Fine for a demo, not production.
+- **OpenZeppelin pinned to commit `c7e9cc84`**: crates.io 0.8.0 only supports soroban-sdk 28; SDK 30
+  support is on their `main` branch. Move to the next release when it ships.
 
-## Credits
+## Costs
 
-Munis builds on ideas from [Immunis Protocol](https://github.com/OutstandingVick/immunis-protocol), my earlier prototype. No code or history was copied. The Groth16 verifier is adapted from SDF's [soroban-examples](https://github.com/stellar/soroban-examples) (Apache-2.0).
+| | |
+| --- | --- |
+| `prove` on-chain | ~34M CPU instructions (8.5% of the 400M tx limit), ~438 KB memory |
+| `prove` fee | ~0.15 XLM |
+| Browser proving | ~0.5 s on a laptop, 10 MB of keys downloaded once and cached |
+| Circuit | 15,553 constraints |
+
+Details: [docs/costs.md](docs/costs.md).
+
+## Limits and next steps
+
+- **Yearly policies.** Age is checked against a `maxBirthYear` fixed in the policy, so policies are re-registered each year.
+- **Wallet rotation** needs the issuer to re-issue the credential with a new secret.
+- **Real KYC provider** behind the issuer API, with signed credentials.
+- **Multi-party trusted setup** before any real value.
+- **Mainnet** after an audit.
+
+## Built during Stellar Hacks: Full Orbit (Dec 14–29, 2026)
+
+Munis grows out of [Immunis Protocol](https://github.com/OutstandingVick/immunis-protocol), my earlier
+prototype; no code or history was copied. New here: proofs verified **on-chain** (Immunis checked them
+off-chain), integration with the standard SEP-57 token through its identity-verifier hook, policies
+committed into the proof, wallet binding, nullifiers with archival-safe TTLs, browser proving, the
+hosted mock issuer and the live demo. The Groth16 verifier is adapted from SDF's
+[soroban-examples](https://github.com/stellar/soroban-examples) (Apache-2.0).
+
+Licensed under [Apache-2.0](LICENSE).
