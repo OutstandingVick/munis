@@ -17,7 +17,8 @@
     "zk:parity": "node scripts/gen-parity-vectors.mjs && git diff --exit-code contracts/munis_shared/tests/data/parity.json",
     "zk:test": "npm run zk:parity && node --test circuits/test/eligibility.test.mjs",
     "deploy": "./scripts/deploy.sh",
-    "demo": "node scripts/demo.mjs"
+    "demo": "node scripts/demo.mjs",
+    "demo:local": "./scripts/demo-local.sh"
   },
   "workspaces": [
     "app",
