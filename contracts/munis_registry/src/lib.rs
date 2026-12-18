@@ -18,6 +18,8 @@ pub const ROOT_HISTORY: u32 = 10;
 pub const PUBLIC_INPUTS: u32 = 5;
 const LEDGER_SECONDS: u64 = 5;
 const DAY_LEDGERS: u32 = 17_280;
+/// Extra lifetime for a nullifier beyond its pass.
+const NULLIFIER_MARGIN_LEDGERS: u32 = 30 * DAY_LEDGERS;
 
 #[contracterror]
 #[derive(Copy, Clone, Debug, Eq, PartialEq, PartialOrd, Ord)]
@@ -300,8 +302,11 @@ impl MunisRegistry {
             return Err(Error::InvalidProof);
         }
 
+        // The nullifier only needs to stay live as long as the pass. After that it may be
+        // archived, but an archived entry is restored (never dropped) when read, so it still
+        // blocks reuse. See tests/archival.rs and docs/costs.md.
         env.storage().persistent().set(&nkey, &());
-        bump(&env, &nkey, env.storage().max_ttl());
+        bump(&env, &nkey, ledgers_until(&env, expiry).saturating_add(NULLIFIER_MARGIN_LEDGERS));
         let pass = Pass { expiry, nullifier: nullifier.clone(), issuer: policy.issuer };
         let pkey = DataKey::Pass(wallet, policy_id.clone());
         env.storage().persistent().set(&pkey, &pass);
