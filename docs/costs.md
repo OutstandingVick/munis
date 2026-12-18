@@ -56,3 +56,9 @@ cross-contract call and keeps one copy of the verifying key in the contract that
 
 Note: an earlier build of munis_registry was 126 KB because `wallet_hash` went through the generic
 Poseidon dispatcher, linking the parameter tables for every width. It now calls width 3 directly.
+
+On testnet, the demo's `prove` transaction
+([`e591f7b8…`](https://stellar.expert/explorer/testnet/tx/e591f7b8a1203bfad618021bad6bb6cf264102a36660007ccb2f235ffbb2fd99))
+charged **2,801,993 stroops (0.28 XLM)**. Most of that is rent for the used-nullifier entry, which
+is extended to the maximum TTL, and the pass entry, extended to the pass expiry (30 days).
+CPU is a small part of it.
