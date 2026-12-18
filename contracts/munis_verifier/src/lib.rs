@@ -31,6 +31,7 @@ pub struct MunisVerifier;
 
 #[contractimpl]
 impl MunisVerifier {
+    /// Store the verifying key. It is fixed for the contract's lifetime.
     pub fn __constructor(env: Env, verification_key: VerificationKey) -> Result<(), Groth16Error> {
         if verification_key.ic.is_empty() {
             return Err(Groth16Error::MalformedVerifyingKey);
@@ -41,6 +42,7 @@ impl MunisVerifier {
         Ok(())
     }
 
+    /// The stored verifying key.
     pub fn verification_key(env: Env) -> VerificationKey {
         Self::vk(&env)
     }
@@ -56,6 +58,7 @@ impl MunisVerifier {
             .ok_or(Groth16Error::WrongPublicInputCount)
     }
 
+    /// Load the stored verifying key.
     fn vk(env: &Env) -> VerificationKey {
         env.storage()
             .instance()
