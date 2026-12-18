@@ -74,7 +74,7 @@ cargo test         # contract tests
   - Age is checked in whole years. The policy fixes `maxBirthYear` (policy year − minimum age), so
     policies are tied to a year and must be re-registered each year.
   - One pass per credential per policy (enforced by the nullifier). Moving to a new wallet needs
-    the issuer to re-issue the credential (new secret), or revoke the old pass.
+    the issuer to re-issue the credential with a new secret: revoking a pass keeps its nullifier used.
   - The issuer approves credentials as Merkle leaves. There's no signature check in the circuit.
 - **Mocked:** the KYC issuer. `scripts/issuer-tree.mjs` and `circuits/examples/credentials.json`
   stand in for it, with made-up people.
