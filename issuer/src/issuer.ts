@@ -4,7 +4,7 @@
 import { buildTree } from "../../scripts/lib/merkle.mjs"
 import { poseidon } from "../../scripts/lib/hash.mjs"
 import { ISSUER_DEPTH, JURISDICTION_DEPTH, jurisdictionTree, policyId as computePolicyId } from "../../scripts/lib/credential.mjs"
-import { readFileSync } from "node:fs"
+import policyFile from "../../circuits/examples/policy.json" with { type: "json" }
 import type { Config } from "./config.js"
 import { addr, Chain, ContractCallError, i128, u256 } from "./chain.js"
 import type { Store } from "./store.js"
@@ -32,17 +32,13 @@ export class HttpError extends Error {
 export type CredentialRequest = { birthYear: number; jurisdiction: number; tier: number; secretHash: string }
 
 export class Issuer {
-	readonly policy: Policy
-	private lock: Promise<unknown> = Promise.resolve()
+	readonly policy: Policy = policyFile
 
 	constructor(
 		readonly cfg: Config,
 		readonly store: Store,
 		readonly chain: Chain,
-		policyFile = new URL("../../circuits/examples/policy.json", import.meta.url),
-	) {
-		this.policy = JSON.parse(readFileSync(policyFile, "utf8")) as Policy
-	}
+	) {}
 
 	async policyInfo() {
 		const jTree = await jurisdictionTree(this.policy.jurisdictions)
@@ -78,9 +74,12 @@ export class Issuer {
 		}
 	}
 
-	/** Approve a credential: add its leaf, publish the new root, return the holder's Merkle path. */
+	/**
+	 * Approve a credential: add its leaf, publish the new root, return the holder's Merkle path.
+	 * Runs under the issuer lock, so two requests can't both build on the same tree.
+	 */
 	issue(req: CredentialRequest) {
-		const run = async () => {
+		return this.store.withLock(async () => {
 			const credentialExpiry = Math.floor(Date.now() / 1000) + YEAR
 			const leaf = await poseidon([req.birthYear, req.jurisdiction, req.tier, credentialExpiry, req.secretHash])
 			const existing = await this.store.leaves()
@@ -104,15 +103,7 @@ export class Issuer {
 				...tree.path(index),
 				publishTx: hash,
 			}
-		}
-		const p = this.lock.then(run, run)
-		this.lock = p.catch(() => undefined)
-		return p
-	}
-
-	async issuedInLastHour() {
-		const since = Date.now() - 3600_000
-		return (await this.store.leaves()).filter((l) => l.issuedAt >= since).length
+		})
 	}
 
 	/** Mint demo MTB to a wallet that already holds a valid pass. Once per wallet. */
@@ -123,7 +114,9 @@ export class Issuer {
 		if (!(await this.store.claimFaucet(wallet))) throw new HttpError(409, "AlreadyClaimed", "this wallet already received demo T-bills")
 		try {
 			const amount = this.cfg.limits.faucetAmount
-			const { hash } = await this.chain.send(token, "mint", addr(wallet), i128(amount), addr(this.cfg.deployment.issuer))
+			const { hash } = await this.store.withLock(() =>
+				this.chain.send(token, "mint", addr(wallet), i128(amount), addr(this.cfg.deployment.issuer)),
+			)
 			return { amount: String(amount), tx: hash }
 		} catch (e) {
 			await this.store.unclaimFaucet(wallet)

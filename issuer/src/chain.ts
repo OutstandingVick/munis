@@ -8,7 +8,6 @@ export const i128 = (v: bigint) => nativeToScVal(v, { type: "i128" })
 
 export class Chain {
 	readonly server: rpc.Server
-	private queue: Promise<unknown> = Promise.resolve()
 	constructor(
 		private d: Deployment,
 		private signer: Keypair,
@@ -27,9 +26,9 @@ export class Chain {
 		return scValToNative(sim.result!.retval) as T
 	}
 
-	/** Sign and submit as the issuer. Calls are serialized so sequence numbers never collide. */
-	send(contractId: string, method: string, ...args: xdr.ScVal[]): Promise<{ hash: string }> {
-		const run = async () => {
+	/** Sign and submit as the issuer. Callers hold the issuer lock, so sequence numbers never collide. */
+	async send(contractId: string, method: string, ...args: xdr.ScVal[]): Promise<{ hash: string }> {
+		{
 			const source = await this.server.getAccount(this.signer.publicKey())
 			const tx = new TransactionBuilder(source, { fee: "1000000", networkPassphrase: this.d.networkPassphrase })
 				.addOperation(new Contract(contractId).call(method, ...args))
@@ -48,9 +47,6 @@ export class Chain {
 			if (done.status !== "SUCCESS") throw new ContractCallError(method, `transaction ${done.status}`)
 			return { hash: sent.hash }
 		}
-		const p = this.queue.then(run, run)
-		this.queue = p.catch(() => undefined)
-		return p
 	}
 }
 
