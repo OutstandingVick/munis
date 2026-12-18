@@ -6,7 +6,7 @@ import { readFileSync } from "node:fs";
 import { Address, Contract, Keypair, TransactionBuilder, nativeToScVal, rpc, scValToNative, Account } from "@stellar/stellar-sdk";
 
 const cfg = JSON.parse(readFileSync(new URL("../deployments/testnet.json", import.meta.url), "utf8"));
-const URL_ = (process.env.MUNIS_URL ?? "https://munis.vercel.app").replace(/\/$/, "");
+const URL_ = (process.env.MUNIS_URL ?? "https://munis-gilt.vercel.app").replace(/\/$/, "");
 const server = new rpc.Server(cfg.rpcUrl);
 let failed = 0;
 
