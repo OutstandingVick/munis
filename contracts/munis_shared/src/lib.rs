@@ -2,6 +2,8 @@
 //! Hashes shared by Munis contracts. Each must match its twin in `scripts/lib/hash.mjs`
 //! and the circuits exactly; `tests/parity.rs` checks that against circomlibjs vectors.
 
+pub mod groth16;
+
 use soroban_poseidon::poseidon_hash;
 use soroban_sdk::address_payload::AddressPayload;
 use soroban_sdk::{

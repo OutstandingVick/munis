@@ -6,10 +6,8 @@
 //! passed in by the caller. A caller-supplied key would let anyone "verify" a proof
 //! against a key they generated themselves.
 
-use soroban_sdk::{
-    Env, Vec, contract, contracterror, contractimpl, contracttype,
-    crypto::bn254::{Bn254Fr, Bn254G1Affine, Bn254G2Affine},
-};
+pub use munis_shared::groth16::{Proof, VerificationKey};
+use soroban_sdk::{Env, Vec, contract, contracterror, contractimpl, contracttype, crypto::bn254::Bn254Fr};
 
 #[contracterror]
 #[derive(Copy, Clone, Debug, Eq, PartialEq, PartialOrd, Ord)]
@@ -19,24 +17,6 @@ pub enum Groth16Error {
     WrongPublicInputCount = 1,
     /// The verifying key has no IC points.
     MalformedVerifyingKey = 2,
-}
-
-#[derive(Clone)]
-#[contracttype]
-pub struct VerificationKey {
-    pub alpha: Bn254G1Affine,
-    pub beta: Bn254G2Affine,
-    pub gamma: Bn254G2Affine,
-    pub delta: Bn254G2Affine,
-    pub ic: Vec<Bn254G1Affine>,
-}
-
-#[derive(Clone)]
-#[contracttype]
-pub struct Proof {
-    pub a: Bn254G1Affine,
-    pub b: Bn254G2Affine,
-    pub c: Bn254G1Affine,
 }
 
 #[contracttype]
@@ -70,21 +50,8 @@ impl MunisVerifier {
         proof: Proof,
         public_inputs: Vec<Bn254Fr>,
     ) -> Result<bool, Groth16Error> {
-        let vk = Self::vk(&env);
-        if public_inputs.len() + 1 != vk.ic.len() {
-            return Err(Groth16Error::WrongPublicInputCount);
-        }
-
-        let bn = env.crypto().bn254();
-        let mut vk_x = vk.ic.get_unchecked(0);
-        for (input, point) in public_inputs.iter().zip(vk.ic.iter().skip(1)) {
-            vk_x = bn.g1_add(&vk_x, &bn.g1_mul(&point, &input));
-        }
-
-        // e(-A, B) * e(alpha, beta) * e(vk_x, gamma) * e(C, delta) == 1
-        let lhs = soroban_sdk::vec![&env, -proof.a, vk.alpha, vk_x, proof.c];
-        let rhs = soroban_sdk::vec![&env, proof.b, vk.beta, vk.gamma, vk.delta];
-        Ok(bn.pairing_check(lhs, rhs))
+        munis_shared::groth16::verify(&env, &Self::vk(&env), &proof, &public_inputs)
+            .ok_or(Groth16Error::WrongPublicInputCount)
     }
 
     fn vk(env: &Env) -> VerificationKey {
