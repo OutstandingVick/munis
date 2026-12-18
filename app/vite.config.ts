@@ -26,11 +26,9 @@ export default defineConfig({
 	},
 	envPrefix: "PUBLIC_",
 	server: {
-		proxy: {
-			"/friendbot": {
-				target: "http://localhost:8000/friendbot",
-				changeOrigin: true,
-			},
-		},
+		// Circuit keys and deployment IDs live outside app/.
+		fs: { allow: [".."] },
+		// The issuer API: same origin in production (Vercel functions), the local server in dev.
+		proxy: { "/api": "http://localhost:8787" },
 	},
 })

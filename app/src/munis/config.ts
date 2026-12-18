@@ -2,7 +2,8 @@
 import deployment from "../../../deployments/testnet.json"
 
 export { deployment }
-export const ISSUER_URL: string = (import.meta.env.PUBLIC_ISSUER_URL as string | undefined) ?? "http://localhost:8787"
+/** The issuer API: same origin (Vercel functions in production, the Vite proxy in dev). */
+export const ISSUER_URL: string = (import.meta.env.PUBLIC_ISSUER_URL as string | undefined) ?? "/api"
 
 const EXPERT = `https://stellar.expert/explorer/${deployment.network}`
 export const txLink = (hash: string) => `${EXPERT}/tx/${hash}`
