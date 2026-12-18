@@ -1,6 +1,7 @@
 // Browser proving benchmark: proves a fixed example input and reports timings.
 import { useState } from "react"
 import { prove, type Progress } from "../zk/prover"
+import benchInput from "../../../circuits/examples/bench-input.json"
 
 export default function Bench() {
 	const [log, setLog] = useState<string[]>([])
@@ -9,7 +10,7 @@ export default function Bench() {
 
 	async function run() {
 		const t0 = performance.now()
-		const input = (await (await fetch("/zk/bench-input.json")).json()) as Record<string, unknown>
+		const input = benchInput as Record<string, unknown>
 		try {
 			const r = await prove(input, setP)
 			add(`download+load ${Math.round(performance.now() - t0 - r.ms)} ms, prove ${r.ms} ms, cached=${p?.fromCache ?? "?"}`)

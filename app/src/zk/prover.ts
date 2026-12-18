@@ -1,13 +1,13 @@
 // In-browser Groth16 proving for the eligibility circuit.
 // The witness generator (2 MB) and proving key (6.7 MB) are fetched once and kept in the
-// Cache API, so later visits prove without downloading them again.
+// Cache API, so later visits prove without downloading them again. Vite emits them with
+// content-hashed names, so they can be cached forever and change URL when the keys change.
 import * as snarkjs from "snarkjs"
+import wasmUrl from "../../../circuits/keys/eligibility.wasm?url"
+import zkeyUrl from "../../../circuits/keys/eligibility.zkey?url"
 
 const CACHE = "munis-zk-v1"
-export const ASSETS = {
-	wasm: "/zk/eligibility.wasm",
-	zkey: "/zk/eligibility.zkey",
-}
+export const ASSETS = { wasm: wasmUrl, zkey: zkeyUrl }
 
 export type Progress = { loaded: number; total: number; fromCache: boolean }
 
