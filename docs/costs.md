@@ -83,3 +83,21 @@ So the nullifier doesn't need the maximum TTL. It now lives as long as its pass 
 
 What's left is mostly rent for two persistent entries (pass and nullifier) and the
 minimum persistent TTL (~7 days) that every new entry pays.
+
+## Browser proving (Phase 3)
+
+`/bench` in the app proves the fixed example input (`circuits/examples/bench-input.json`) with
+snarkjs in the browser. The public outputs are identical to the Node proof for the same input.
+
+| Measure | Value |
+|---|---|
+| Download | 10.0 MB once (witness generator 3.3 MB + proving key 6.7 MB), then Cache API |
+| Proving time, first run | 485 ms |
+| Proving time, cached assets | 437 ms (assets load in 18 ms) |
+| JS heap after proving | ~100–120 MB |
+| Machine | Apple Silicon laptop, Chromium (in-app browser) |
+
+Not measured: a mid-range laptop or a real phone. The browser's mobile emulation doesn't
+throttle the CPU, so it says nothing about phone speed. snarkjs on mid-range phones is usually
+3–6× slower than a laptop, which would be about 1.5–3 s, still far under the 20 s fallback threshold.
+The server-side proving fallback wasn't needed.
