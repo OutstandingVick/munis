@@ -2,6 +2,7 @@
   "name": "munis",
   "version": "0.0.0",
   "private": true,
+  "type": "module",
   "scripts": {
     "start": "npm start --workspace app",
     "lint": "npm run lint --workspaces --if-present",
