@@ -1,0 +1,18 @@
+[package]
+name = "munis-registry"
+description = "Munis: issuers, policies and ZK-proved eligibility passes"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+publish = false
+
+[lib]
+crate-type = ["lib", "cdylib"]
+doctest = false
+
+[dependencies]
+soroban-sdk = { workspace = true }
+munis-shared = { path = "../munis_shared" }
+
+[dev-dependencies]
+soroban-sdk = { workspace = true, features = ["testutils"] }

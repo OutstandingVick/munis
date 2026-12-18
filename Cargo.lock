@@ -1329,6 +1329,14 @@ dependencies = [
 ]
 
 [[package]]
+name = "munis-registry"
+version = "0.1.0"
+dependencies = [
+ "munis-shared",
+ "soroban-sdk",
+]
+
+[[package]]
 name = "munis-shared"
 version = "0.1.0"
 dependencies = [
@@ -1344,6 +1352,7 @@ version = "0.1.0"
 dependencies = [
  "ark-bn254 0.6.0",
  "ark-ff 0.6.0",
+ "munis-shared",
  "serde",
  "serde_json",
  "soroban-sdk",
