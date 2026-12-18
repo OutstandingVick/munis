@@ -3,7 +3,8 @@ import deployment from "../../../deployments/testnet.json"
 
 export { deployment }
 /** The issuer API: same origin (Vercel functions in production, the Vite proxy in dev). */
-export const ISSUER_URL: string = (import.meta.env.PUBLIC_ISSUER_URL as string | undefined) ?? "/api"
+export const ISSUER_URL: string =
+	(import.meta.env.PUBLIC_ISSUER_URL as string | undefined) ?? "/api"
 
 const EXPERT = `https://stellar.expert/explorer/${deployment.network}`
 export const txLink = (hash: string) => `${EXPERT}/tx/${hash}`
@@ -15,7 +16,8 @@ export const STANDARD_SEP57 = {
 	token: "CDR462AZT6U6BRSMKCNFP3NCUBNB74LKNZ4DVTBCRWBQTD7SW4HA22J7",
 	identityVerifier: "CA6XI55NPUG6TDFOBXEJZYCUXCA3LCFHUROONGPGB4G6X24UUJBJUJ6N",
 	identityRegistry: "CAPPZ6IWFR424S6E54KNUBSRVELRTPA3ZMMFL7AKTBQJMWEIKKTQI3SB",
-	claimTopicsAndIssuers: "CDFXUJR7F6BXFW5V77ZQQT5DJXUF2QFZ3GA45J2UJJPWF2BFBHZFXN2G",
+	claimTopicsAndIssuers:
+		"CDFXUJR7F6BXFW5V77ZQQT5DJXUF2QFZ3GA45J2UJJPWF2BFBHZFXN2G",
 }
 
 /** ISO 3166-1 numeric codes offered in the form. */
@@ -29,4 +31,5 @@ export const COUNTRIES: { code: number; name: string }[] = [
 	{ code: 392, name: "Japan" },
 	{ code: 76, name: "Brazil" },
 ]
-export const countryName = (code: number) => COUNTRIES.find((c) => c.code === code)?.name ?? `#${code}`
+export const countryName = (code: number) =>
+	COUNTRIES.find((c) => c.code === code)?.name ?? `#${code}`

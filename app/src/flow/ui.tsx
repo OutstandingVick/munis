@@ -1,9 +1,15 @@
-import type { ReactNode } from "react"
+import { type ReactNode } from "react"
 import { txLink } from "../munis/config"
-import type { MunisError } from "../munis/errors"
+import { type MunisError } from "../munis/errors"
 import s from "./Flow.module.css"
 
-export const TxLink = ({ hash, label = "View transaction" }: { hash?: string; label?: string }) =>
+export const TxLink = ({
+	hash,
+	label = "View transaction",
+}: {
+	hash?: string
+	label?: string
+}) =>
 	hash ? (
 		<a className={s.tx} href={txLink(hash)} target="_blank" rel="noreferrer">
 			{label} ↗ <code>{hash.slice(0, 10)}…</code>
@@ -17,9 +23,23 @@ export const ErrorBox = ({ error }: { error?: MunisError }) =>
 		</div>
 	) : null
 
-export function Card({ n, title, done, active, children }: { n: number; title: string; done?: boolean; active?: boolean; children: ReactNode }) {
+export function Card({
+	n,
+	title,
+	done,
+	active,
+	children,
+}: {
+	n: number
+	title: string
+	done?: boolean
+	active?: boolean
+	children: ReactNode
+}) {
 	return (
-		<section className={`${s.card} ${active ? s.active : ""} ${done ? s.done : ""}`}>
+		<section
+			className={`${s.card} ${active ? s.active : ""} ${done ? s.done : ""}`}
+		>
 			<h2>
 				<span className={s.num}>{done ? "✓" : n}</span> {title}
 			</h2>
@@ -28,4 +48,5 @@ export function Card({ n, title, done, active, children }: { n: number; title: s
 	)
 }
 
-export const short = (a: string, n = 6) => (a.length > 2 * n + 1 ? `${a.slice(0, n)}…${a.slice(-n)}` : a)
+export const short = (a: string, n = 6) =>
+	a.length > 2 * n + 1 ? `${a.slice(0, n)}…${a.slice(-n)}` : a

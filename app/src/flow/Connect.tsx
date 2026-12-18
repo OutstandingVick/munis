@@ -1,10 +1,16 @@
 import { useEffect, useState } from "react"
 import { accountLink, deployment } from "../munis/config"
-import { accountExists, demoSigner, disconnect, fundWithFriendbot, kitSigner } from "../munis/signer"
 import { getPolicy } from "../munis/issuerApi"
-import type { Flow } from "./useFlow"
-import { short } from "./ui"
+import {
+	accountExists,
+	demoSigner,
+	disconnect,
+	fundWithFriendbot,
+	kitSigner,
+} from "../munis/signer"
 import s from "./Flow.module.css"
+import { short } from "./ui"
+import { type Flow } from "./useFlow"
 
 export function Connect({ flow }: { flow: Flow }) {
 	const { state, update, run, busy } = flow
@@ -25,12 +31,23 @@ export function Connect({ flow }: { flow: Flow }) {
 	if (!signer) {
 		return (
 			<>
-				<p className={s.muted}>Testnet only. Use a wallet extension set to Testnet (Freighter, xBull, Hana…), or a throwaway demo wallet kept in this tab.</p>
+				<p className={s.muted}>
+					Testnet only. Use a wallet extension set to Testnet (Freighter, xBull,
+					Hana…), or a throwaway demo wallet kept in this tab.
+				</p>
 				<div className={s.row}>
-					<button className={s.btn} disabled={!!busy} onClick={() => connect("kit")}>
+					<button
+						className={s.btn}
+						disabled={!!busy}
+						onClick={() => connect("kit")}
+					>
 						Connect wallet
 					</button>
-					<button className={`${s.btn} ${s.ghost}`} disabled={!!busy} onClick={() => connect("demo")}>
+					<button
+						className={`${s.btn} ${s.ghost}`}
+						disabled={!!busy}
+						onClick={() => connect("demo")}
+					>
 						Use a demo wallet
 					</button>
 				</div>
@@ -42,15 +59,29 @@ export function Connect({ flow }: { flow: Flow }) {
 			<dl className={s.kv}>
 				<dt>Wallet</dt>
 				<dd>
-					<a href={accountLink(signer.address)} target="_blank" rel="noreferrer">
+					<a
+						href={accountLink(signer.address)}
+						target="_blank"
+						rel="noreferrer"
+					>
 						{short(signer.address, 8)}
 					</a>{" "}
-					{signer.kind === "demo" && <span className={s.muted}>(demo wallet, this tab only)</span>}
+					{signer.kind === "demo" && (
+						<span className={s.muted}>(demo wallet, this tab only)</span>
+					)}
 				</dd>
 				<dt>Network</dt>
 				<dd>{deployment.network}</dd>
 				<dt>Account</dt>
-				<dd>{funded === undefined ? "checking…" : funded ? <span className={s.ok}>funded</span> : <span className={s.bad}>not funded yet</span>}</dd>
+				<dd>
+					{funded === undefined ? (
+						"checking…"
+					) : funded ? (
+						<span className={s.ok}>funded</span>
+					) : (
+						<span className={s.bad}>not funded yet</span>
+					)}
+				</dd>
 			</dl>
 			<div className={s.row}>
 				{funded === false && (
@@ -70,10 +101,20 @@ export function Connect({ flow }: { flow: Flow }) {
 				<button
 					className={`${s.btn} ${s.ghost}`}
 					disabled={!!busy}
-					onClick={() => run("Disconnecting…", async () => {
-						await disconnect(signer)
-						update({ signer: undefined, issued: undefined, secret: undefined, proved: undefined, proveTx: undefined, faucetTx: undefined, depositTx: undefined })
-					})}
+					onClick={() =>
+						run("Disconnecting…", async () => {
+							await disconnect(signer)
+							update({
+								signer: undefined,
+								issued: undefined,
+								secret: undefined,
+								proved: undefined,
+								proveTx: undefined,
+								faucetTx: undefined,
+								depositTx: undefined,
+							})
+						})
+					}
 				>
 					Disconnect
 				</button>

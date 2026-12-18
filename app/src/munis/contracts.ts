@@ -3,7 +3,7 @@
 import { contract } from "@stellar/stellar-sdk"
 import { deployment } from "./config"
 import { explain, type Where } from "./errors"
-import type { Signer } from "./signer"
+import { type Signer } from "./signer"
 import { toContractProof, type Groth16Proof } from "./zk"
 
 const POLICY = BigInt(deployment.policyId)
@@ -12,7 +12,14 @@ const { registry: REGISTRY, pool: POOL, token: TOKEN } = deployment.contracts
 type Tx<T = unknown> = contract.AssembledTransaction<T>
 type Call = (args: Record<string, unknown>) => Promise<Tx>
 /** The contract methods this app calls (registry, pool and token share one shape here). */
-type Methods = { prove: Call; pass: Call; deposit: Call; balance_of: Call; transfer: Call; balance: Call }
+type Methods = {
+	prove: Call
+	pass: Call
+	deposit: Call
+	balance_of: Call
+	transfer: Call
+	balance: Call
+}
 
 const cache = new Map<string, Promise<contract.Client>>()
 
@@ -57,7 +64,11 @@ async function send(tx: Tx, where: Where) {
 	}
 }
 
-const proveArgs = (wallet: string, proof: Groth16Proof, publicSignals: string[]) => ({
+const proveArgs = (
+	wallet: string,
+	proof: Groth16Proof,
+	publicSignals: string[],
+) => ({
 	wallet,
 	policy_id: POLICY,
 	proof: toContractProof(proof),
@@ -65,15 +76,30 @@ const proveArgs = (wallet: string, proof: Groth16Proof, publicSignals: string[])
 })
 
 /** Submit an eligibility proof; the registry stores a pass for the signer. */
-export async function prove(signer: Signer, proof: Groth16Proof, publicSignals: string[]) {
+export async function prove(
+	signer: Signer,
+	proof: Groth16Proof,
+	publicSignals: string[],
+) {
 	const registry = await client(REGISTRY, signer)
-	return send(await registry.prove(proveArgs(signer.address, proof, publicSignals)), "registry")
+	return send(
+		await registry.prove(proveArgs(signer.address, proof, publicSignals)),
+		"registry",
+	)
 }
 
 /** Simulate `prove` claiming `wallet` (for the "try to break it" checks). Nothing is submitted. */
-export async function simulateProve(signer: Signer, wallet: string, proof: Groth16Proof, publicSignals: string[]) {
+export async function simulateProve(
+	signer: Signer,
+	wallet: string,
+	proof: Groth16Proof,
+	publicSignals: string[],
+) {
 	const registry = await client(REGISTRY, signer)
-	return check(await registry.prove(proveArgs(wallet, proof, publicSignals)), "registry")
+	return check(
+		await registry.prove(proveArgs(wallet, proof, publicSignals)),
+		"registry",
+	)
 }
 
 export async function deposit(signer: Signer, amount: bigint) {
@@ -82,22 +108,31 @@ export async function deposit(signer: Signer, amount: bigint) {
 }
 
 /** Simulate a token transfer. Nothing is submitted. */
-export async function simulateTransfer(signer: Signer, to: string, amount: bigint) {
+export async function simulateTransfer(
+	signer: Signer,
+	to: string,
+	amount: bigint,
+) {
 	const token = await client(TOKEN, signer)
-	return check(await token.transfer({ from: signer.address, to, amount }), "token")
+	return check(
+		await token.transfer({ from: signer.address, to, amount }),
+		"token",
+	)
 }
 
 export async function getPass(address: string) {
 	const registry = await client(REGISTRY)
-	const pass = check<{ expiry: bigint; issuer: string; nullifier: bigint } | undefined>(
-		await registry.pass({ wallet: address, policy_id: POLICY }),
-		"registry",
-	)
+	const pass = check<
+		{ expiry: bigint; issuer: string; nullifier: bigint } | undefined
+	>(await registry.pass({ wallet: address, policy_id: POLICY }), "registry")
 	return pass ?? undefined
 }
 
 export async function balances(address: string) {
 	const [token, pool] = await Promise.all([client(TOKEN), client(POOL)])
-	const [t, p] = await Promise.all([token.balance({ account: address }), pool.balance_of({ user: address })])
+	const [t, p] = await Promise.all([
+		token.balance({ account: address }),
+		pool.balance_of({ user: address }),
+	])
 	return { token: check<bigint>(t, "token"), pool: check<bigint>(p, "token") }
 }

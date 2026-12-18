@@ -11,7 +11,10 @@ export const ASSETS = { wasm: wasmUrl, zkey: zkeyUrl }
 
 export type Progress = { loaded: number; total: number; fromCache: boolean }
 
-async function fetchCached(url: string, onProgress?: (p: Progress) => void): Promise<Uint8Array> {
+async function fetchCached(
+	url: string,
+	onProgress?: (p: Progress) => void,
+): Promise<Uint8Array> {
 	const cache = "caches" in window ? await caches.open(CACHE) : undefined
 	const hit = await cache?.match(url)
 	if (hit) {
@@ -20,7 +23,8 @@ async function fetchCached(url: string, onProgress?: (p: Progress) => void): Pro
 		return buf
 	}
 	const res = await fetch(url)
-	if (!res.ok || !res.body) throw new Error(`failed to load ${url}: ${res.status}`)
+	if (!res.ok || !res.body)
+		throw new Error(`failed to load ${url}: ${res.status}`)
 	const total = Number(res.headers.get("content-length") ?? 0)
 	const reader = res.body.getReader()
 	const chunks: Uint8Array[] = []
@@ -53,7 +57,10 @@ let assets: Promise<[Uint8Array, Uint8Array]> | undefined
 /** Download (or read from cache) both proving assets. Progress covers the combined size. */
 export function loadAssets(onProgress?: (p: Progress) => void) {
 	if (!assets) {
-		const state = { wasm: { loaded: 0, total: 0, c: false }, zkey: { loaded: 0, total: 0, c: false } }
+		const state = {
+			wasm: { loaded: 0, total: 0, c: false },
+			zkey: { loaded: 0, total: 0, c: false },
+		}
 		const report = () =>
 			onProgress?.({
 				loaded: state.wasm.loaded + state.zkey.loaded,
@@ -64,13 +71,19 @@ export function loadAssets(onProgress?: (p: Progress) => void) {
 			state[k] = { loaded: p.loaded, total: p.total, c: p.fromCache }
 			report()
 		}
-		assets = Promise.all([fetchCached(ASSETS.wasm, track("wasm")), fetchCached(ASSETS.zkey, track("zkey"))])
+		assets = Promise.all([
+			fetchCached(ASSETS.wasm, track("wasm")),
+			fetchCached(ASSETS.zkey, track("zkey")),
+		])
 		assets.catch(() => (assets = undefined))
 	}
 	return assets
 }
 
-export async function prove(input: Record<string, unknown>, onProgress?: (p: Progress) => void): Promise<ProveResult> {
+export async function prove(
+	input: Record<string, unknown>,
+	onProgress?: (p: Progress) => void,
+): Promise<ProveResult> {
 	const [wasm, zkey] = await loadAssets(onProgress)
 	const t0 = performance.now()
 	const { proof, publicSignals } = await snarkjs.groth16.fullProve(

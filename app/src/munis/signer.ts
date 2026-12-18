@@ -1,8 +1,11 @@
 // A wallet that can sign transactions: Stellar Wallets Kit (browser extensions) or a demo wallet,
 // a throwaway testnet keypair kept in this browser tab (sessionStorage) and funded by Friendbot.
-import { Keypair, TransactionBuilder } from "@stellar/stellar-sdk"
-import { type Networks, StellarWalletsKit } from "@creit.tech/stellar-wallets-kit"
+import {
+	type Networks,
+	StellarWalletsKit,
+} from "@creit.tech/stellar-wallets-kit"
 import { defaultModules } from "@creit.tech/stellar-wallets-kit/modules/utils"
+import { Keypair, TransactionBuilder } from "@stellar/stellar-sdk"
 import { deployment } from "./config"
 
 export type SignTx = (
@@ -10,7 +13,11 @@ export type SignTx = (
 	opts?: { networkPassphrase?: string; address?: string },
 ) => Promise<{ signedTxXdr: string; signerAddress?: string }>
 
-export type Signer = { kind: "kit" | "demo"; address: string; signTransaction: SignTx }
+export type Signer = {
+	kind: "kit" | "demo"
+	address: string
+	signTransaction: SignTx
+}
 
 const DEMO_KEY = "munis-demo-wallet"
 const HORIZON = "https://horizon-testnet.stellar.org"
@@ -18,7 +25,10 @@ const HORIZON = "https://horizon-testnet.stellar.org"
 let kitReady = false
 function kit() {
 	if (!kitReady) {
-		StellarWalletsKit.init({ network: deployment.networkPassphrase as Networks, modules: defaultModules() })
+		StellarWalletsKit.init({
+			network: deployment.networkPassphrase as Networks,
+			modules: defaultModules(),
+		})
 		kitReady = true
 	}
 	return StellarWalletsKit
@@ -49,12 +59,19 @@ export async function kitSigner(): Promise<Signer> {
 	const { address } = await k.getAddress()
 	const net = await k.getNetwork().catch(() => undefined)
 	if (net && net.networkPassphrase !== deployment.networkPassphrase) {
-		throw new Error("Your wallet is not on Testnet. Switch it to Testnet and connect again.")
+		throw new Error(
+			"Your wallet is not on Testnet. Switch it to Testnet and connect again.",
+		)
 	}
 	return {
 		kind: "kit",
 		address,
-		signTransaction: (xdr, opts) => k.signTransaction(xdr, { networkPassphrase: deployment.networkPassphrase, address, ...opts }),
+		signTransaction: (xdr, opts) =>
+			k.signTransaction(xdr, {
+				networkPassphrase: deployment.networkPassphrase,
+				address,
+				...opts,
+			}),
 	}
 }
 
@@ -69,5 +86,6 @@ export async function accountExists(address: string) {
 
 export async function fundWithFriendbot(address: string) {
 	const r = await fetch(`https://friendbot.stellar.org/?addr=${address}`)
-	if (!r.ok && !(await accountExists(address))) throw new Error("Friendbot could not fund this account, try again")
+	if (!r.ok && !(await accountExists(address)))
+		throw new Error("Friendbot could not fund this account, try again")
 }

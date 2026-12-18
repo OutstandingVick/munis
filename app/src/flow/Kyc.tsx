@@ -2,9 +2,9 @@ import { useState } from "react"
 import { COUNTRIES } from "../munis/config"
 import { requestCredential } from "../munis/issuerApi"
 import { commitment, newSecret } from "../munis/zk"
-import type { Flow } from "./useFlow"
-import { TxLink } from "./ui"
 import s from "./Flow.module.css"
+import { TxLink } from "./ui"
+import { type Flow } from "./useFlow"
 
 const PRESETS = {
 	"Eligible fund desk": { birthYear: 1990, jurisdiction: 566, tier: 2 },
@@ -14,8 +14,14 @@ const PRESETS = {
 
 export function Kyc({ flow }: { flow: Flow }) {
 	const { state, update, run, busy } = flow
-	const [preset, setPreset] = useState<keyof typeof PRESETS | undefined>("Eligible fund desk")
-	const [facts, setFacts] = useState<{ birthYear: number; jurisdiction: number; tier: number }>({ ...PRESETS["Eligible fund desk"] })
+	const [preset, setPreset] = useState<keyof typeof PRESETS | undefined>(
+		"Eligible fund desk",
+	)
+	const [facts, setFacts] = useState<{
+		birthYear: number
+		jurisdiction: number
+		tier: number
+	}>({ ...PRESETS["Eligible fund desk"] })
 
 	if (state.issued) {
 		const c = state.issued.credential
@@ -24,7 +30,9 @@ export function Kyc({ flow }: { flow: Flow }) {
 				<dl className={s.kv}>
 					<dt>Approved facts</dt>
 					<dd>
-						born {c.birthYear}, {COUNTRIES.find((x) => x.code === c.jurisdiction)?.name}, tier {c.tier}
+						born {c.birthYear},{" "}
+						{COUNTRIES.find((x) => x.code === c.jurisdiction)?.name}, tier{" "}
+						{c.tier}
 					</dd>
 					<dt>Leaf index</dt>
 					<dd>{state.issued.leafIndex}</dd>
@@ -34,7 +42,8 @@ export function Kyc({ flow }: { flow: Flow }) {
 					</dd>
 				</dl>
 				<p className={s.muted}>
-					Your credential secret stays in this browser. The issuer only saw Poseidon(secret).{" "}
+					Your credential secret stays in this browser. The issuer only saw
+					Poseidon(secret).{" "}
 					<button className={s.preset} onClick={() => exportSecret(state)}>
 						Export credential
 					</button>
@@ -55,12 +64,22 @@ export function Kyc({ flow }: { flow: Flow }) {
 	return (
 		<>
 			<p className={s.muted}>
-				Mock KYC: the demo issuer approves whatever you enter. The policy wants born {state.policy?.maxBirthYear} or earlier, tier{" "}
-				{state.policy?.minTier}+, and one of {state.policy?.jurisdictions.map((j) => COUNTRIES.find((c) => c.code === j)?.name).join(", ")}.
+				Mock KYC: the demo issuer approves whatever you enter. The policy wants
+				born {state.policy?.maxBirthYear} or earlier, tier{" "}
+				{state.policy?.minTier}+, and one of{" "}
+				{state.policy?.jurisdictions
+					.map((j) => COUNTRIES.find((c) => c.code === j)?.name)
+					.join(", ")}
+				.
 			</p>
 			<div className={s.row}>
 				{(Object.keys(PRESETS) as (keyof typeof PRESETS)[]).map((p) => (
-					<button key={p} className={s.preset} aria-pressed={preset === p} onClick={() => pick(p)}>
+					<button
+						key={p}
+						className={s.preset}
+						aria-pressed={preset === p}
+						onClick={() => pick(p)}
+					>
 						{p}
 					</button>
 				))}
@@ -68,7 +87,11 @@ export function Kyc({ flow }: { flow: Flow }) {
 			<div className={s.form}>
 				<label>
 					Birth year
-					<input type="number" value={facts.birthYear} onChange={set("birthYear")} />
+					<input
+						type="number"
+						value={facts.birthYear}
+						onChange={set("birthYear")}
+					/>
 				</label>
 				<label>
 					Country
@@ -93,11 +116,17 @@ export function Kyc({ flow }: { flow: Flow }) {
 				className={s.btn}
 				disabled={!!busy}
 				onClick={() =>
-					run("Issuing credential and publishing the issuer root…", async () => {
-						const secret = newSecret()
-						const issued = await requestCredential(facts, await commitment(secret))
-						update({ secret, issued })
-					})
+					run(
+						"Issuing credential and publishing the issuer root…",
+						async () => {
+							const secret = newSecret()
+							const issued = await requestCredential(
+								facts,
+								await commitment(secret),
+							)
+							update({ secret, issued })
+						},
+					)
 				}
 			>
 				Get credential
@@ -108,7 +137,17 @@ export function Kyc({ flow }: { flow: Flow }) {
 
 function exportSecret(state: Flow["state"]) {
 	const blob = new Blob(
-		[JSON.stringify({ warning: "Keep private. Anyone with this file can prove as you.", secret: String(state.secret), ...state.issued }, null, 2)],
+		[
+			JSON.stringify(
+				{
+					warning: "Keep private. Anyone with this file can prove as you.",
+					secret: String(state.secret),
+					...state.issued,
+				},
+				null,
+				2,
+			),
+		],
 		{ type: "application/json" },
 	)
 	const a = document.createElement("a")

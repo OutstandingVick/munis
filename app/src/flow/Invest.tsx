@@ -1,9 +1,9 @@
 import { useCallback, useEffect, useState } from "react"
 import * as contracts from "../munis/contracts"
 import { requestTbills } from "../munis/issuerApi"
-import type { Flow } from "./useFlow"
-import { TxLink } from "./ui"
 import s from "./Flow.module.css"
+import { TxLink } from "./ui"
+import { type Flow } from "./useFlow"
 
 export function Invest({ flow }: { flow: Flow }) {
 	const { state, update, run, busy } = flow

@@ -1,7 +1,7 @@
 // MOCK KYC issuer API (issuer/). No real identity checks.
 import { ISSUER_URL } from "./config"
 import { MunisError } from "./errors"
-import type { IssuedCredential } from "./zk"
+import { type IssuedCredential } from "./zk"
 
 export type PolicyInfo = {
 	name: string
@@ -20,16 +20,33 @@ async function call<T>(path: string, body?: unknown): Promise<T> {
 			body: body ? JSON.stringify(body) : undefined,
 		})
 	} catch {
-		throw new MunisError("IssuerOffline", `The mock issuer at ${ISSUER_URL} isn't reachable.`)
+		throw new MunisError(
+			"IssuerOffline",
+			`The mock issuer at ${ISSUER_URL} isn't reachable.`,
+		)
 	}
-	const json = (await r.json().catch(() => ({}))) as { error?: string; message?: string }
-	if (!r.ok) throw new MunisError(json.error ?? "IssuerError", json.message ?? `issuer error ${r.status}`)
+	const json = (await r.json().catch(() => ({}))) as {
+		error?: string
+		message?: string
+	}
+	if (!r.ok)
+		throw new MunisError(
+			json.error ?? "IssuerError",
+			json.message ?? `issuer error ${r.status}`,
+		)
 	return json as T
 }
 
 export const getPolicy = () => call<PolicyInfo>("/policy")
 
-export const requestCredential = (facts: { birthYear: number; jurisdiction: number; tier: number }, secretHash: bigint) =>
-	call<IssuedCredential>("/credential", { ...facts, secretHash: String(secretHash) })
+export const requestCredential = (
+	facts: { birthYear: number; jurisdiction: number; tier: number },
+	secretHash: bigint,
+) =>
+	call<IssuedCredential>("/credential", {
+		...facts,
+		secretHash: String(secretHash),
+	})
 
-export const requestTbills = (wallet: string) => call<{ amount: string; tx: string }>("/faucet", { wallet })
+export const requestTbills = (wallet: string) =>
+	call<{ amount: string; tx: string }>("/faucet", { wallet })
