@@ -15,7 +15,9 @@
     "zk:tree": "node scripts/issuer-tree.mjs circuits/examples/credentials.json circuits/examples/issuer-tree.json",
     "zk:prove": "node scripts/prove.mjs --credentials circuits/examples/credentials.json --tree circuits/examples/issuer-tree.json --policy circuits/examples/policy.json --id alice --wallet ${WALLET:-GCL3AFJBOUJM6I5GNJZ2CAPY2SSINB7577J2TVANGEFIQJCZDXVKQ3UB} --expiry 1800000000",
     "zk:parity": "node scripts/gen-parity-vectors.mjs && git diff --exit-code contracts/munis_shared/tests/data/parity.json",
-    "zk:test": "npm run zk:parity && node --test circuits/test/eligibility.test.mjs"
+    "zk:test": "npm run zk:parity && node --test circuits/test/eligibility.test.mjs",
+    "deploy": "./scripts/deploy.sh",
+    "demo": "node scripts/demo.mjs"
   },
   "workspaces": [
     "app",
