@@ -43,11 +43,15 @@ pub enum Error {
     WrongPublicInputCount = 8,
     /// A public input is not a canonical field element (>= r).
     NonCanonicalInput = 9,
+    /// The issuer isn't registered with this registry.
     IssuerNotRegistered = 10,
+    /// The issuer is already registered.
     IssuerAlreadyRegistered = 11,
+    /// A policy with this id is already registered.
     PolicyAlreadyRegistered = 12,
     /// The caller isn't the policy's issuer.
     NotPolicyIssuer = 13,
+    /// The wallet has no pass for this policy.
     PassNotFound = 14,
     /// expiry doesn't fit in a u64 timestamp.
     BadExpiry = 15,
@@ -115,6 +119,8 @@ pub struct MunisRegistry;
 
 #[contractimpl]
 impl MunisRegistry {
+    /// Set the admin and the eligibility circuit's Groth16 verification key (5 public inputs).
+    /// The key can't be changed later: a new circuit means a new registry.
     pub fn __constructor(env: Env, admin: Address, verification_key: VerificationKey) {
         assert_eq!(
             verification_key.ic.len(),
@@ -128,10 +134,12 @@ impl MunisRegistry {
 
     // ---- admin ----------------------------------------------------------------------------
 
+    /// The admin, who registers and removes issuers.
     pub fn admin(env: Env) -> Address {
         env.storage().instance().get(&DataKey::Admin).unwrap()
     }
 
+    /// Admin: trust `issuer` to publish credential roots and register policies.
     pub fn register_issuer(env: Env, issuer: Address) -> Result<(), Error> {
         Self::admin(env.clone()).require_auth();
         let key = DataKey::Roots(issuer);
@@ -159,6 +167,8 @@ impl MunisRegistry {
 
     // ---- issuer ---------------------------------------------------------------------------
 
+    /// Issuer: publish the Merkle root of its approved credentials. The last 10 roots stay
+    /// valid, so proofs made against a slightly older root still verify.
     pub fn publish_root(env: Env, issuer: Address, root: U256) -> Result<(), Error> {
         issuer.require_auth();
         let key = DataKey::Roots(issuer.clone());
@@ -180,6 +190,7 @@ impl MunisRegistry {
         Ok(())
     }
 
+    /// The issuer's recent roots, oldest first.
     pub fn roots(env: Env, issuer: Address) -> Result<Vec<RootEntry>, Error> {
         env.storage()
             .persistent()
@@ -187,6 +198,8 @@ impl MunisRegistry {
             .ok_or(Error::IssuerNotRegistered)
     }
 
+    /// Issuer: register a policy. `policy_id` = Poseidon(maxBirthYear, jurisdictionSetRoot, minTier),
+    /// so the id itself commits to the rules a proof is checked against.
     pub fn register_policy(
         env: Env,
         issuer: Address,
@@ -217,6 +230,7 @@ impl MunisRegistry {
         Ok(())
     }
 
+    /// Policy issuer: pause or resume a policy. While paused, no new passes and no eligibility.
     pub fn set_policy_active(
         env: Env,
         issuer: Address,
@@ -238,6 +252,7 @@ impl MunisRegistry {
         Ok(())
     }
 
+    /// A policy's issuer, label and active flag.
     pub fn policy(env: Env, policy_id: U256) -> Result<PolicyInfo, Error> {
         env.storage()
             .persistent()
@@ -261,6 +276,7 @@ impl MunisRegistry {
         Ok(())
     }
 
+    /// Issuer: withdraw a contract approval.
     pub fn unapprove_contract(env: Env, issuer: Address, contract: Address) {
         issuer.require_auth();
         env.storage()
@@ -394,6 +410,7 @@ impl MunisRegistry {
         Ok(pass)
     }
 
+    /// The wallet's pass for a policy, if any (expired passes included until their TTL lapses).
     pub fn pass(env: Env, wallet: Address, policy_id: U256) -> Option<Pass> {
         env.storage()
             .persistent()
@@ -430,6 +447,7 @@ const FR_MODULUS_BE: [u8; 32] = [
     0x28, 0x33, 0xe8, 0x48, 0x79, 0xb9, 0x70, 0x91, 0x43, 0xe1, 0xf5, 0x93, 0xf0, 0x00, 0x00, 0x01,
 ];
 
+/// `x` as a u64, or None if it doesn't fit.
 fn u64_of(x: &U256) -> Option<u64> {
     let b = x.to_be_bytes();
     if (0..24).any(|i| b.get_unchecked(i) != 0) {
@@ -442,12 +460,15 @@ fn u64_of(x: &U256) -> Option<u64> {
     Some(v)
 }
 
+/// Ledgers from now until the timestamp `expiry` (LEDGER_SECONDS each, rounded up), capped at the
+/// network's max TTL.
 fn ledgers_until(env: &Env, expiry: u64) -> u32 {
     let secs = expiry.saturating_sub(env.ledger().timestamp());
     let ledgers = secs / LEDGER_SECONDS + 1;
     ledgers.min(env.storage().max_ttl() as u64) as u32
 }
 
+/// Extend a persistent entry's TTL to at least `ledgers`.
 fn bump(env: &Env, key: &DataKey, ledgers: u32) {
     let ledgers = ledgers.min(env.storage().max_ttl());
     env.storage().persistent().extend_ttl(key, ledgers, ledgers);
