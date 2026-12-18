@@ -131,3 +131,16 @@ browser (0.50 s), signed by the wallet in the page:
 "Try to break it" (simulated, nothing submitted): replay → `NullifierUsed`, another wallet →
 `WalletMismatch`, transfer to a wallet with no pass → `NotEligible`. An "Underage" credential
 produces no proof in the browser; nothing is sent.
+
+## Phase 4: current deployment (built from documented source)
+
+Redeployed on 2026-12-18 after doc comments and clippy fixes, so the deployed wasm matches `main`.
+IDs: [deployments/testnet.json](../deployments/testnet.json) (registry `CB63IKWALMTCG7Z5POCKWGA5N76YVYQ4UTU3I6UCH7J243EAIGFOW5JD`).
+
+`npm run demo` against it:
+
+- publish_root `ffe73797fa189f6e9a9b5522594129ec28cf9a6dc40440d653f3c5a0b7577f0e`
+- registry.prove(A) `9da31133cb658f0f2c1455cffc8981ccbbdf77f277fd68ddde0b19f3f1ed750a`
+- token.mint(A, 1000) by the issuer `f00cf7bcaa9ce5ea4522f81185b8309c4fb8372df1e1a09cd57cd1432b1b9f4d`
+- pool.deposit(A, 600) `a0b69882e94d643d77559f74e1b536eedff5d1609a10d30b470df66de2a71d8f`
+- token.mint(B) and transfer A→B rejected with `Error(Contract, #1)` (NotEligible)
