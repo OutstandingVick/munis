@@ -70,3 +70,43 @@ Poseidon(2). There's plenty of room for these checks in the same transaction.
 Open question for Phase 2: one pass per (credential, policy) means a holder who changes
 wallets has to wait for the old pass to expire or be revoked. Revocation by nullifier
 handles this.
+
+## Phase 2: what changed vs. standard SEP-57
+
+Built and running on testnet (docs/testnet.md). Compared with OpenZeppelin's standard RWA setup:
+
+| | Standard SEP-57 (OZ examples) | Munis |
+|---|---|---|
+| Token contract | OZ RWA token | **Same wasm, unmodified** (`contracts/vendor/oz`) |
+| Compliance contract | OZ compliance | **Same wasm, unmodified** |
+| Identity verifier | claim-topics-and-issuers + identity registry storage + per-user identity contracts with signed claims | `munis_identity_verifier` → `munis_registry.is_eligible(account, policy)` |
+| What's on-chain per holder | wallet → identity contract → country, claims | a pass: `{expiry, nullifier, issuer}` under (wallet, policyId). No birth year, country or tier |
+| How a holder gets verified | issuer writes claims to the holder's identity contract | holder submits a Groth16 proof; the registry verifies it on-chain |
+| Contracts holding the token (pools) | need an identity contract with claims | issuer calls `approve_contract(pool)` |
+| Recovery (`recovery_target`) | identity registry tracks old → new wallet | not supported (returns `None`); re-issue the credential |
+
+The only token-side change is the constructor argument (or `set_identity_verifier`). The OZ
+`IdentityVerifier` trait also declares `set_claim_topics_and_issuers` / `claim_topics_and_issuers`.
+The token never calls them, so `munis_identity_verifier` doesn't implement them. It implements
+exactly the two functions the token calls (`verify_identity`, `recovery_target`); the integration
+tests run against the real OZ token wasm to prove that's enough.
+
+### Design choices
+
+- **Groth16 inside the registry, not a call to `munis_verifier`.** One contract, one copy of the
+  verifying key, no cross-contract call. The code is shared (`munis_shared::groth16`), so
+  `munis_verifier` stays available as a standalone verifier. `prove` costs ~34M CPU (8.5%).
+- **An adapter per token, not the registry as the verifier.** The OZ token calls
+  `verify_identity(account)` with no policy argument, so something has to fix the policy per token.
+  The adapter is 2 KB, immutable, and keeps the registry shared by many tokens and policies.
+- **Policy and root IDs are `U256`** (field elements, the same as the proof's public inputs), not
+  `BytesN<32>`.
+- **Public inputs must be canonical (< r).** The SDK reduces `Bn254Fr` mod r, so `nullifier + r`
+  would verify like `nullifier` but not match the stored one. `prove` rejects it with
+  `NonCanonicalInput`. Test: `non_canonical_public_input_fails`.
+
+### Known limits
+
+- The used-nullifier entry is kept for the maximum TTL. That's most of the 0.28 XLM `prove` fee
+  (rent). If it's ever archived, reading it needs a restore, so it can't be silently treated as unused.
+- `remove_issuer` stops new passes; existing passes stay valid until expiry or `revoke`.
