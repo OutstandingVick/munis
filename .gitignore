@@ -47,3 +47,6 @@ circuits/*/build/
 circuits/build/*
 !circuits/build/r1cs.sha256
 issuer/data/
+.vercel
+.env*
+!.env.example
