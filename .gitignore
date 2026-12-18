@@ -49,3 +49,4 @@ circuits/*/build/
 circuits/build/*
 !circuits/build/r1cs.sha256
 app/public/zk/
+issuer/data/

@@ -23,7 +23,8 @@
     "app",
     "app-lib",
     "app-lib/clients/*",
-    "e2e"
+    "e2e",
+    "issuer"
   ],
   "devDependencies": {
     "@stellar/stellar-sdk": "^17.5.0",
