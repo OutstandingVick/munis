@@ -60,3 +60,36 @@ walletHash matches the Rust `munis_shared::wallet_hash` parity vector for the sa
 ## Cost probe (Phase 1)
 
 `CBK4IKK33CGGGF5AEEOZ72OR2CODT3FTK65FWMVXNC7ADEDFY2HYO2YC`, see docs/costs.md.
+
+## Phase 2: full stack (current deployment)
+
+Reproduce from scratch: `npm run deploy && npm run demo` (deploy ~1.5 min, demo ~1 min).
+IDs are also in [`deployments/testnet.json`](../deployments/testnet.json), which the demo and frontend read.
+
+| Contract | ID |
+|---|---|
+| munis_registry (verifies Groth16 inline) | `CA5HKWMLLD22I7TVZUXWDQEKNSTADRP7XICJDVBVKOQV47C6GHHJNAHH` |
+| munis_identity_verifier (token → registry, example policy) | `CDWBNF6K3H7Q4ZHQFAP67X6LQ7W24T5JPB4TSLSWMO2VQQR5YAFL7KKV` |
+| MTB token (OpenZeppelin RWA, unmodified) | `CAM3BLQNQZZEBDM6RM6OU4VCEAOYY6AAGUUJW3C3D46EGNBJET4NTM6V` |
+| Compliance (OpenZeppelin, unmodified) | `CA7SUXHS3GPVXQZT53ZUG2W7G2OF3D2PFN37H23VS4VSS53MHN3JLZPW` |
+| demo_pool | `CA2EMYDAFSLOIZM7C6PEA4FFWSXBLZZPSZBV67F6E75NF2RCUWBGRUPW` |
+
+Admin `GCL3AFJBOUJM6I5GNJZ2CAPY2SSINB7577J2TVANGEFIQJCZDXVKQ3UB`, issuer
+`GBRNLHAOJQDJRMD3HY5ETN3TILSTV4MOAUFZQDSXUNGECIICM5FCPGVE`, policy
+`6125876336693527329344852520649528117946116465470655642875132650890548769653`
+(18+, jurisdictions NG/GB/DE/FR/CH, tier 2+).
+
+`npm run demo` run on this deployment (wallet A `GDIB3XBM…BVZL`, wallet B `GD5VQBMF…34ID`):
+
+| Step | Result | Tx |
+|---|---|---|
+| Issuer publishes root (includes A's credential) | ok | [`08f83fe1…`](https://stellar.expert/explorer/testnet/tx/08f83fe1cb0d58ebe5e14ab20bc8d82cc8fae65ed6d18a2d92833c42e1629244) |
+| A: `registry.prove` (Groth16 verified on-chain) | pass issued | [`e591f7b8…`](https://stellar.expert/explorer/testnet/tx/e591f7b8a1203bfad618021bad6bb6cf264102a36660007ccb2f235ffbb2fd99) |
+| `token.mint(A, 1000)` (token asks Munis) | ok | [`88a44320…`](https://stellar.expert/explorer/testnet/tx/88a44320e79ec1ee44fde9a221e3852864f61335e55da02cbc2415eef4334103) |
+| `pool.deposit(A, 600)` | ok, 600 shares | [`2bdfe2f0…`](https://stellar.expert/explorer/testnet/tx/2bdfe2f0158e7bd89ee2820d3f26d055d94c7de01669792119627ee621212a86) |
+| `token.mint(B, 1000)`, B has no pass | rejected in simulation: `Error(Contract, #1)` = `NotEligible` | none (rejected before submission) |
+| `token.transfer(A → B, 100)` | rejected in simulation: `Error(Contract, #1)` = `NotEligible` | none |
+
+Earlier Phase 2 deployment (same flow, superseded): registry `CAON2MJF…YXNU`, token `CDIJKTEA…GYLA`,
+prove [`caff077a…`](https://stellar.expert/explorer/testnet/tx/caff077a1b6e8befbaf3f7003ae69c11cba4628e0603471211982ccad9a98ac3),
+deposit [`6155d2e8…`](https://stellar.expert/explorer/testnet/tx/6155d2e847abccbf8222a0ab4b8dd4489aba56fc137490a2779e91f387bcec83).
