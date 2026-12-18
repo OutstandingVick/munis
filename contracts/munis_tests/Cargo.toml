@@ -1,0 +1,20 @@
+[package]
+name = "munis-tests"
+description = "End-to-end tests: Munis registry + identity verifier + OpenZeppelin RWA token + demo pool"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+publish = false
+
+[lib]
+crate-type = ["rlib"]
+doctest = false
+
+[dependencies]
+soroban-sdk = { workspace = true, features = ["testutils"] }
+munis-shared = { path = "../munis_shared" }
+munis-registry = { path = "../munis_registry" }
+munis-identity-verifier = { path = "../munis_identity_verifier" }
+demo-pool = { path = "../demo_pool" }
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"

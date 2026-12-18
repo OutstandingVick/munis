@@ -1,5 +1,6 @@
 [workspace]
 members = ["contracts/*"]
+exclude = ["contracts/vendor"]
 resolver = "2"
 
 [workspace.package]
