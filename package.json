@@ -1,15 +1,14 @@
 {
-  "name": "@stellar-scaffold/ui",
+  "name": "munis",
   "version": "0.0.0",
   "private": true,
   "scripts": {
-    "dev": "npm start",
-    "prestart": "node scripts/dev-guard.mjs && ./scripts/copy-zk-assets.sh && ./scripts/build-clients.sh",
+    "prestart": "./scripts/copy-zk-assets.sh",
     "start": "npm start --workspace app",
     "lint": "npm run lint --workspaces --if-present",
     "format": "prettier . --write",
     "format:check": "prettier . --check",
-    "build": "./scripts/copy-zk-assets.sh && ./scripts/build-clients.sh && npm run build --workspace app",
+    "build": "./scripts/copy-zk-assets.sh && npm run build --workspace app",
     "zk:build": "./scripts/build-circuit.sh",
     "zk:setup": "./scripts/setup.sh",
     "zk:tree": "node scripts/issuer-tree.mjs circuits/examples/credentials.json circuits/examples/issuer-tree.json",
@@ -22,9 +21,6 @@
   },
   "workspaces": [
     "app",
-    "app-lib",
-    "app-lib/clients/*",
-    "e2e",
     "issuer"
   ],
   "devDependencies": {

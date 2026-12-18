@@ -37,8 +37,6 @@ lerna-debug.log*
 .DS_Store
 
 # generated contract bindings + clients (Binding packages and flattened index.ts)
-app-lib/clients/*
-!app-lib/clients/.gitkeep
 
 # Agent/editor scratch
 .claude/
