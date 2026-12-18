@@ -49,14 +49,7 @@ networks:
 # contract are defaults for every network it lists; entries under `networks:`
 # override them. A contract only exists on the networks it lists, so building
 # another network skips it and leaves it out of the generated clients.
-contracts:
-  # munis-verifier is deployed to testnet by scripts/deploy-verifier.sh,
-  # not by the dev loop. Contract IDs are listed in docs/testnet.md.
-  munis-verifier:
-    networks:
-      local:
-        type: workspace
-        source: munis-verifier
-      testnet:
-        type: contract
-        source: CCNSXQS3DTE5I7XFY6D4SWXRYCNHNL6NFZNKMV4BAS2MR7NUENBWG2GH
+# Contracts: not managed by `stellar scaffold` in this project. stellar-scaffold 0.0.34 can't build
+# soroban-sdk 30 contracts, so scripts/deploy.sh deploys them and scripts/build-clients.sh
+# generates app-lib/clients from deployments/<network>.json.
+contracts: {}
