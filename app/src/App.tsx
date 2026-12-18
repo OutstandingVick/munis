@@ -4,6 +4,7 @@ import styles from "./App.module.css"
 import ConnectAccount from "./components/ConnectAccount"
 import Debug from "./pages/Debug"
 import Home from "./pages/Home"
+import Bench from "./pages/Bench"
 
 function App() {
 	return (
@@ -11,6 +12,7 @@ function App() {
 			<Route element={<AppLayout />}>
 				<Route path="/" element={<Home />} />
 				<Route path="/debug" element={<Debug />} />
+				<Route path="/bench" element={<Bench />} />
 				<Route path="/debug/:contractName" element={<Debug />} />
 			</Route>
 		</Routes>
