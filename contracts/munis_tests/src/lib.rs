@@ -149,6 +149,12 @@ impl Default for Options {
     }
 }
 
+impl Default for World<'_> {
+    fn default() -> Self {
+        Self::new()
+    }
+}
+
 impl World<'_> {
     pub fn new() -> Self {
         Self::with(Options::default())

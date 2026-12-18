@@ -276,7 +276,7 @@ fn non_eligible_wallet_cannot_receive_mint_or_transfer() {
         w.token
             .try_transfer(
                 &w.wallet_a,
-                &soroban_sdk::MuxedAddress::from(w.wallet_b.clone()),
+                soroban_sdk::MuxedAddress::from(w.wallet_b.clone()),
                 &5
             )
             .is_err()

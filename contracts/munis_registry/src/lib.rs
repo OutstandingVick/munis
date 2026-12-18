@@ -413,10 +413,10 @@ impl MunisRegistry {
         if !policy.active {
             return false;
         }
-        if let Some(pass) = Self::pass(env.clone(), wallet.clone(), policy_id) {
-            if pass.expiry > env.ledger().timestamp() {
-                return true;
-            }
+        if let Some(pass) = Self::pass(env.clone(), wallet.clone(), policy_id)
+            && pass.expiry > env.ledger().timestamp()
+        {
+            return true;
         }
         env.storage()
             .persistent()
