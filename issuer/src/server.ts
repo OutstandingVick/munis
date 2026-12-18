@@ -1,12 +1,8 @@
+// Local issuer server (npm run demo:local). In production the same app runs as a Vercel function (api/).
 import { serve } from "@hono/node-server"
-import { loadConfig } from "./config.js"
-import { Chain } from "./chain.js"
-import { Issuer } from "./issuer.js"
-import { makeStore } from "./store.js"
-import { makeApp } from "./app.js"
+import { createIssuerApp } from "./instance.js"
 
-const cfg = loadConfig()
-const issuer = new Issuer(cfg, makeStore(cfg.store, cfg.dataDir), new Chain(cfg.deployment, cfg.issuerKeypair))
+const { cfg, issuer, app } = createIssuerApp()
 await issuer.policyInfo() // fail fast if the policy doesn't match the deployment
-serve({ fetch: makeApp(issuer).fetch, port: cfg.port })
-console.log(`MOCK issuer for ${cfg.deployment.issuer} on :${cfg.port} (${cfg.deployment.network}, store=${cfg.store})`)
+serve({ fetch: app.fetch, port: cfg.port })
+console.log(`MOCK issuer for ${cfg.deployment.issuer} on :${cfg.port}/api (store=${cfg.store})`)
