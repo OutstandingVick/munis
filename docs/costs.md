@@ -33,3 +33,26 @@ registry's own work (walletHash Poseidon, storage writes).
 | On-chain verify, testnet simulation | 34,067,493 CPU instructions (8.5% of the limit), resource fee 17,535 stroops |
 
 Browser proving (Phase 3) will be slower than Node and must download the 6.7 MB zkey.
+
+## Full `munis_registry.prove` (Phase 2)
+
+Measured with the local host budget in `contracts/munis_tests` (`prove_cost`): wallet auth,
+walletHash (one Poseidon), policy/root/expiry/nullifier checks, Groth16 verify (inline) and
+storage writes.
+
+| Measure | Value | Share of per-tx limit |
+|---|---|---|
+| CPU instructions | 33,985,661 | 8.5% |
+| Memory | 437,671 bytes | 1.0% |
+
+The verify code is in the registry (not a call to `munis_verifier`), which saves a
+cross-contract call and keeps one copy of the verifying key in the contract that relies on it.
+
+| Contract | Optimized wasm |
+|---|---|
+| munis_registry | 32,719 bytes (128 KB limit) |
+| munis_identity_verifier | 2,145 bytes |
+| demo_pool | 3,451 bytes |
+
+Note: an earlier build of munis_registry was 126 KB because `wallet_hash` went through the generic
+Poseidon dispatcher, linking the parameter tables for every width. It now calls width 3 directly.
