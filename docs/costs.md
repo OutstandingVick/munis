@@ -62,3 +62,24 @@ On testnet, the demo's `prove` transaction
 charged **2,801,993 stroops (0.28 XLM)**. Most of that is rent for the used-nullifier entry, which
 is extended to the maximum TTL, and the pass entry, extended to the pass expiry (30 days).
 CPU is a small part of it.
+
+### Nullifier TTL (Phase 3)
+
+Question: if a used nullifier's TTL runs out, can `prove` create it again and reuse the credential?
+
+Answer: no. Archived persistent entries are not deleted. Reading one fails until it's restored,
+and since Protocol 23 RPC simulation restores archived entries in a transaction's footprint
+automatically. Either way the old value comes back, so `has(nullifier)` stays true. The Soroban
+host in our tests behaves the same: `contracts/munis_tests/tests/archival.rs` jumps the ledger
+past every TTL the registry set and the second proof still fails with `NullifierUsed`.
+
+So the nullifier doesn't need the maximum TTL. It now lives as long as its pass plus 30 days
+(after that it's archived, not gone). Fee for the demo's `prove` (30-day pass):
+
+| Nullifier TTL | Fee charged | Tx |
+|---|---|---|
+| maximum (~180 days) | 2,801,993 stroops (0.28 XLM) | [`e591f7b8…`](https://stellar.expert/explorer/testnet/tx/e591f7b8a1203bfad618021bad6bb6cf264102a36660007ccb2f235ffbb2fd99) |
+| pass expiry + 30 days | 1,497,242 stroops (0.15 XLM) | [`b9b07e8f…`](https://stellar.expert/explorer/testnet/tx/b9b07e8f1e0596b98bb7521a38a68c6de93254d2202c8c321fefbd6af223587a) |
+
+What's left is mostly rent for two persistent entries (pass and nullifier) and the
+minimum persistent TTL (~7 days) that every new entry pays.
