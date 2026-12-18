@@ -1,100 +1,103 @@
-// Typed contract calls (generated clients in app-lib/clients) for one signer.
-import { Client as Registry } from "munis-registry"
-import { Client as Pool } from "demo-pool"
-import { Client as Token } from "mtb-token"
+// Contract calls for one signer. Clients are built at runtime from each contract's on-chain
+// spec (contract.Client.from), so the app needs no code generation step.
+import { contract } from "@stellar/stellar-sdk"
 import { deployment } from "./config"
 import { explain, type Where } from "./errors"
 import type { Signer } from "./signer"
 import { toContractProof, type Groth16Proof } from "./zk"
 
-const base = {
-	networkPassphrase: deployment.networkPassphrase,
-	rpcUrl: deployment.rpcUrl,
-}
 const POLICY = BigInt(deployment.policyId)
 const { registry: REGISTRY, pool: POOL, token: TOKEN } = deployment.contracts
 
-function clients(signer?: Signer) {
-	const o = { ...base, publicKey: signer?.address, signTransaction: signer?.signTransaction }
-	return {
-		registry: new Registry({ ...o, contractId: REGISTRY }),
-		pool: new Pool({ ...o, contractId: POOL }),
-		token: new Token({ ...o, contractId: TOKEN }),
+type Tx<T = unknown> = contract.AssembledTransaction<T>
+type Call = (args: Record<string, unknown>) => Promise<Tx>
+/** The contract methods this app calls (registry, pool and token share one shape here). */
+type Methods = { prove: Call; pass: Call; deposit: Call; balance_of: Call; transfer: Call; balance: Call }
+
+const cache = new Map<string, Promise<contract.Client>>()
+
+/** A client for `contractId`, signing as `signer` (read-only when no signer). */
+function client(contractId: string, signer?: Signer): Promise<Methods> {
+	const key = `${contractId}:${signer?.address ?? ""}`
+	if (!cache.has(key)) {
+		cache.set(
+			key,
+			contract.Client.from({
+				contractId,
+				networkPassphrase: deployment.networkPassphrase,
+				rpcUrl: deployment.rpcUrl,
+				publicKey: signer?.address,
+				signTransaction: signer?.signTransaction,
+			}),
+		)
 	}
+	return cache.get(key)! as unknown as Promise<Methods>
 }
 
-/** The parts of a generated client's AssembledTransaction used here (structural, so the
- * generated clients' own copy of stellar-sdk doesn't have to match the app's). */
-type Tx<T> = {
-	simulation?: unknown
-	result: T
-	signAndSend(): Promise<{ sendTransactionResponse?: { hash: string }; result: T }>
-}
 type RustResult = { isErr(): boolean; unwrapErr(): { message: string } }
 
 /** Throw a named MunisError if simulation failed or returned a contract Err. */
-function check<T>(tx: Tx<T>, where: Where): T {
+function check<T>(tx: Tx, where: Where): T {
 	const sim = tx.simulation as { error?: string } | undefined
 	if (sim?.error) throw explain(new Error(sim.error), where)
 	const r = tx.result as unknown
 	if (r && typeof r === "object" && "isErr" in r && (r as RustResult).isErr()) {
 		throw explain(new Error((r as RustResult).unwrapErr().message), where)
 	}
-	return tx.result
+	return tx.result as T
 }
 
-async function send<T>(tx: Tx<T>, where: Where) {
+async function send(tx: Tx, where: Where) {
 	check(tx, where)
 	try {
 		const sent = await tx.signAndSend()
-		const hash = sent.sendTransactionResponse?.hash ?? ""
-		return { hash, result: sent.result }
+		return { hash: sent.sendTransactionResponse?.hash ?? "" }
 	} catch (e) {
 		throw explain(e, where)
 	}
 }
 
-export type PublicSignals = string[]
+const proveArgs = (wallet: string, proof: Groth16Proof, publicSignals: string[]) => ({
+	wallet,
+	policy_id: POLICY,
+	proof: toContractProof(proof),
+	public_inputs: publicSignals.map(BigInt),
+})
 
-export async function prove(signer: Signer, proof: Groth16Proof, publicSignals: PublicSignals) {
-	const tx = await clients(signer).registry.prove({
-		wallet: signer.address,
-		policy_id: POLICY,
-		proof: toContractProof(proof),
-		public_inputs: publicSignals.map(BigInt),
-	})
-	return send(tx, "registry")
+/** Submit an eligibility proof; the registry stores a pass for the signer. */
+export async function prove(signer: Signer, proof: Groth16Proof, publicSignals: string[]) {
+	const registry = await client(REGISTRY, signer)
+	return send(await registry.prove(proveArgs(signer.address, proof, publicSignals)), "registry")
 }
 
-/** Simulate `prove` with `wallet` as the claimed wallet (for the "try to break it" checks). */
-export async function simulateProve(signer: Signer, wallet: string, proof: Groth16Proof, publicSignals: PublicSignals) {
-	const tx = await clients(signer).registry.prove({
-		wallet,
-		policy_id: POLICY,
-		proof: toContractProof(proof),
-		public_inputs: publicSignals.map(BigInt),
-	})
-	return check(tx, "registry")
+/** Simulate `prove` claiming `wallet` (for the "try to break it" checks). Nothing is submitted. */
+export async function simulateProve(signer: Signer, wallet: string, proof: Groth16Proof, publicSignals: string[]) {
+	const registry = await client(REGISTRY, signer)
+	return check(await registry.prove(proveArgs(wallet, proof, publicSignals)), "registry")
 }
 
 export async function deposit(signer: Signer, amount: bigint) {
-	return send(await clients(signer).pool.deposit({ from: signer.address, amount }), "token")
+	const pool = await client(POOL, signer)
+	return send(await pool.deposit({ from: signer.address, amount }), "token")
 }
 
+/** Simulate a token transfer. Nothing is submitted. */
 export async function simulateTransfer(signer: Signer, to: string, amount: bigint) {
-	return check(await clients(signer).token.transfer({ from: signer.address, to, amount }), "token")
-}
-
-export async function isEligible(address: string) {
-	return check(await clients().registry.is_eligible({ wallet: address, policy_id: POLICY }), "registry")
+	const token = await client(TOKEN, signer)
+	return check(await token.transfer({ from: signer.address, to, amount }), "token")
 }
 
 export async function getPass(address: string) {
-	return check(await clients().registry.pass({ wallet: address, policy_id: POLICY }), "registry") ?? undefined
+	const registry = await client(REGISTRY)
+	const pass = check<{ expiry: bigint; issuer: string; nullifier: bigint } | undefined>(
+		await registry.pass({ wallet: address, policy_id: POLICY }),
+		"registry",
+	)
+	return pass ?? undefined
 }
 
 export async function balances(address: string) {
-	const c = clients()
-	const [token, pool] = await Promise.all([c.token.balance({ account: address }), c.pool.balance_of({ user: address })])
-	return { token: check(token, "token"), pool: check(pool, "token") }
+	const [token, pool] = await Promise.all([client(TOKEN), client(POOL)])
+	const [t, p] = await Promise.all([token.balance({ account: address }), pool.balance_of({ user: address })])
+	return { token: check<bigint>(t, "token"), pool: check<bigint>(p, "token") }
 }
