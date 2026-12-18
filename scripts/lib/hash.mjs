@@ -1,19 +1,17 @@
-// Hashes shared by the circuit, the issuer tooling and the contracts.
-// Rust twin: contracts/munis_shared/src/lib.rs. Parity is tested in
-// contracts/munis_shared/tests/parity.rs against vectors from scripts/gen-parity-vectors.mjs.
-import { buildPoseidon } from "circomlibjs";
+// Hashes shared by the circuit, the issuer, the browser app and the contracts.
+// Poseidon is poseidon-lite (circomlib-compatible, runs in Node and the browser).
+// Rust twin: contracts/munis_shared/src/lib.rs. Parity: scripts/gen-parity-vectors.mjs checks
+// poseidon-lite against circomlibjs and writes vectors for contracts/munis_shared/tests/parity.rs.
+import { poseidon1, poseidon2, poseidon3, poseidon4, poseidon5 } from "poseidon-lite";
 import { StrKey } from "@stellar/stellar-sdk";
 
-let _poseidon;
-async function getPoseidon() {
-  _poseidon ??= await buildPoseidon();
-  return _poseidon;
-}
+const BY_ARITY = [undefined, poseidon1, poseidon2, poseidon3, poseidon4, poseidon5];
 
-/** circomlib Poseidon over BN254, inputs as bigint/number/string. Returns a bigint. */
+/** circomlib Poseidon over BN254 for 1 to 5 inputs. Returns a bigint. */
 export async function poseidon(inputs) {
-  const p = await getPoseidon();
-  return p.F.toObject(p(inputs.map((x) => BigInt(x))));
+  const f = BY_ARITY[inputs.length];
+  if (!f) throw new Error(`poseidon supports 1 to 5 inputs, got ${inputs.length}`);
+  return f(inputs.map((x) => BigInt(x)));
 }
 
 /** 32-byte payload of a G... account or C... contract address. */
@@ -23,7 +21,7 @@ export function addressPayload(address) {
   throw new Error(`unsupported address (G... or C... only): ${address}`);
 }
 
-const toBig = (bytes) => BigInt("0x" + Buffer.from(bytes).toString("hex"));
+const toBig = (bytes) => BigInt("0x" + Array.from(bytes, (b) => b.toString(16).padStart(2, "0")).join(""));
 
 /**
  * walletHash = Poseidon(addr_hi, addr_lo), where the 32-byte payload is split into two

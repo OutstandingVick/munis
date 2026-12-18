@@ -2,7 +2,12 @@
 // Write Poseidon and walletHash test vectors computed with circomlibjs, for the
 // Rust parity test in contracts/munis_shared/tests/parity.rs.
 import { writeFileSync } from "node:fs";
+import { buildPoseidon } from "circomlibjs";
 import { poseidon, walletHash } from "./lib/hash.mjs";
+
+// Reference implementation: circomlib's own JS Poseidon.
+const ref = await buildPoseidon();
+const refHash = (xs) => ref.F.toObject(ref(xs));
 
 const R = 21888242871839275222246405745257275088548364400416034343698204186575808495617n;
 const inputSets = [
@@ -20,10 +25,11 @@ const addresses = [
 
 const out = {
   poseidon: await Promise.all(
-    inputSets.map(async (inputs) => ({
-      inputs: inputs.map(String),
-      hash: String(await poseidon(inputs)),
-    })),
+    inputSets.map(async (inputs) => {
+      const h = await poseidon(inputs);
+      if (h !== refHash(inputs)) throw new Error(`poseidon-lite != circomlibjs for ${inputs}`);
+      return { inputs: inputs.map(String), hash: String(h) };
+    }),
   ),
   wallet_hash: await Promise.all(
     addresses.map(async (address) => ({ address, hash: String(await walletHash(address)) })),
