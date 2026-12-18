@@ -46,3 +46,5 @@ app-lib/clients/*
 # TypeScript incremental build info
 *.tsbuildinfo
 circuits/*/build/
+circuits/build/*
+!circuits/build/r1cs.sha256
