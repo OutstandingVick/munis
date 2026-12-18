@@ -62,11 +62,40 @@ npm run zk:setup   # recompile + new trusted setup (requires circom 2.2; changes
 cargo test         # contract tests
 ```
 
+## Run the testnet demo
+
+Needs Stellar CLI 30.0.1, Rust 1.94 with `wasm32v1-none`, Node 22.12+.
+
+```bash
+npm ci
+cp .env.example .env
+stellar keys generate munis-deployer --network testnet --fund
+npm run deploy   # registry, identity verifier, OZ token + compliance, pool (~1.5 min)
+npm run demo     # wallet A proves and deposits MTB; wallet B is rejected by the token (~1 min)
+```
+
+`npm run deploy` writes `deployments/testnet.json`. The committed copy points at the live
+deployment listed in [docs/testnet.md](docs/testnet.md), so `npm run demo` also works without
+redeploying (you need the issuer key for `publish_root`, so redeploy if you're not the deployer).
+
+## Contracts
+
+| Contract | What it does |
+|---|---|
+| `munis_registry` | Issuers, root history (last 10), policies, nullifiers, passes. `prove` verifies the Groth16 proof on-chain; `is_eligible` answers the token |
+| `munis_identity_verifier` | The OZ RWA token's identity verifier: one per (token, policy), calls `is_eligible` |
+| `demo_pool` | Deposit/withdraw MTB. No checks of its own: the token checks both sides |
+| `munis_verifier` | Standalone Groth16 verifier (Phase 0/1). The registry shares its code |
+| `contracts/vendor/oz` | OpenZeppelin RWA token and compliance wasm, unmodified, from the pinned commit |
+
+What changed vs. standard SEP-57: [docs/integration-notes.md](docs/integration-notes.md).
+
 ## What's real vs. mocked
 
-- **Real, on testnet:** on-chain Groth16 verification of the eligibility proof
-  (`munis_verifier`, see [docs/testnet.md](docs/testnet.md)); the OpenZeppelin RWA token
-  stack (unmodified) with the public identity check Munis will replace.
+- **Real, on testnet:** the whole flow. A wallet proves eligibility with Groth16, verified
+  on-chain by `munis_registry`. The unmodified OpenZeppelin RWA token asks Munis on every
+  mint and transfer, and blocks wallets without a pass. An issuer-approved pool holds the
+  token. See [docs/testnet.md](docs/testnet.md).
 - **Simplified:**
   - The trusted setup is a **local, one-contributor** Powers of Tau and phase 2
     (`scripts/setup.sh`). Whoever ran it could forge proofs. Fine for a testnet demo,
@@ -76,10 +105,11 @@ cargo test         # contract tests
   - One pass per credential per policy (enforced by the nullifier). Moving to a new wallet needs
     the issuer to re-issue the credential with a new secret: revoking a pass keeps its nullifier used.
   - The issuer approves credentials as Merkle leaves. There's no signature check in the circuit.
-- **Mocked:** the KYC issuer. `scripts/issuer-tree.mjs` and `circuits/examples/credentials.json`
-  stand in for it, with made-up people.
-- **Not built yet:** the registry (`prove`, `is_eligible`, `revoke`), the token hook, the
-  demo pool and the app.
+  - The pool is a deposit box (1 share per token), not a money market.
+  - No account recovery: `recovery_target` returns `None`.
+- **Mocked:** the KYC issuer. `scripts/demo.mjs` and `scripts/issuer-tree.mjs` play the issuer, with
+  made-up people in `circuits/examples/credentials.json`. Proofs are made in Node (the browser comes next).
+- **Not built yet:** the app (browser proving, wallet connect), a hosted issuer service.
 
 ## Credits
 
