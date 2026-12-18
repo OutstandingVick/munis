@@ -1,0 +1,119 @@
+// Issuer tests, offline: a fake chain records calls instead of hitting testnet.
+import { test } from "node:test"
+import assert from "node:assert/strict"
+import { mkdtempSync, readFileSync } from "node:fs"
+import { tmpdir } from "node:os"
+import { join } from "node:path"
+import { Address, Keypair, type xdr } from "@stellar/stellar-sdk"
+import * as snarkjs from "snarkjs"
+import { Issuer } from "../src/issuer.js"
+import { FileStore } from "../src/store.js"
+import { makeApp } from "../src/app.js"
+import type { Chain } from "../src/chain.js"
+import type { Config } from "../src/config.js"
+import { poseidon } from "../../scripts/lib/hash.mjs"
+import { buildInput, prove } from "../../scripts/lib/prove.mjs"
+
+const root = new URL("../../", import.meta.url)
+const deployment = JSON.parse(readFileSync(new URL("deployments/testnet.json", root), "utf8"))
+const VK = JSON.parse(readFileSync(new URL("circuits/keys/verification_key.json", root), "utf8"))
+
+class FakeChain {
+	sent: { method: string }[] = []
+	eligible = new Set<string>()
+	async view(_id: string, method: string, wallet: xdr.ScVal) {
+		assert.equal(method, "is_eligible")
+		return this.eligible.has(Address.fromScVal(wallet).toString())
+	}
+	async send(_id: string, method: string) {
+		this.sent.push({ method })
+		return { hash: `fake-${this.sent.length}` }
+	}
+}
+
+function setup(limits: Partial<Config["limits"]> = {}) {
+	const cfg = {
+		deployment,
+		issuerKeypair: Keypair.random(),
+		port: 0,
+		allowedOrigin: "*",
+		store: "file",
+		dataDir: mkdtempSync(join(tmpdir(), "issuer-")),
+		limits: { credentialsPerIpPerHour: 10, credentialsPerHour: 200, faucetAmount: 1000n, ...limits },
+	} as Config
+	const chain = new FakeChain()
+	const issuer = new Issuer(cfg, new FileStore(cfg.dataDir), chain as unknown as Chain)
+	return { issuer, chain, app: makeApp(issuer) }
+}
+
+const post = (app: ReturnType<typeof makeApp>, path: string, body: unknown, ip = "1.2.3.4") =>
+	app.request(path, { method: "POST", body: JSON.stringify(body), headers: { "content-type": "application/json", "x-forwarded-for": ip } })
+
+test("issued credential + returned path prove against the published root", async () => {
+	const { app, chain } = setup()
+	const secret = 987654321n
+	const res = await post(app, "/credential", { birthYear: 1990, jurisdiction: 566, tier: 2, secretHash: String(await poseidon([secret])) })
+	assert.equal(res.status, 200)
+	const body = (await res.json()) as Record<string, any>
+	assert.deepEqual(chain.sent.map((s) => s.method), ["publish_root"])
+	assert.equal(body.pathElements.length, 16)
+	// The secret was never sent; the holder combines it with the returned path.
+	const policy = JSON.parse(readFileSync(new URL("circuits/examples/policy.json", root), "utf8"))
+	const input = await buildInput({
+		credential: { ...body.credential, credentialSecret: secret },
+		issuerPath: body,
+		issuerRoot: body.issuerRoot,
+		policy,
+		wallet: Keypair.random().publicKey(),
+		expiry: body.credential.credentialExpiry,
+	})
+	const { proof, publicSignals } = await prove(input)
+	assert.ok(await snarkjs.groth16.verify(VK, publicSignals, proof))
+	assert.equal(publicSignals[4], body.issuerRoot)
+})
+
+test("second credential lands at index 1 and the tree persists", async () => {
+	const { app, issuer } = setup()
+	for (const s of [1n, 2n]) {
+		await post(app, "/credential", { birthYear: 1990, jurisdiction: 566, tier: 2, secretHash: String(await poseidon([s])) })
+	}
+	assert.equal((await new FileStore(issuer.cfg.dataDir).leaves()).length, 2)
+})
+
+test("bad input is rejected", async () => {
+	const { app, chain } = setup()
+	for (const bad of [
+		{ birthYear: 1990, jurisdiction: 566, tier: 2, secretHash: "0" },
+		{ birthYear: 1990, jurisdiction: 566, tier: 2, secretHash: "21888242871839275222246405745257275088548364400416034343698204186575808495617" },
+		{ birthYear: 1800, jurisdiction: 566, tier: 2, secretHash: "5" },
+		{ birthYear: 1990, jurisdiction: 566, tier: 2.5, secretHash: "5" },
+	]) {
+		assert.equal((await post(app, "/credential", bad)).status, 400)
+	}
+	assert.equal(chain.sent.length, 0)
+})
+
+test("per-IP rate limit", async () => {
+	const { app } = setup({ credentialsPerIpPerHour: 2 })
+	const ok = { birthYear: 1990, jurisdiction: 566, tier: 2, secretHash: "5" }
+	assert.equal((await post(app, "/credential", ok)).status, 200)
+	assert.equal((await post(app, "/credential", ok)).status, 200)
+	assert.equal((await post(app, "/credential", ok)).status, 429)
+	assert.equal((await post(app, "/credential", ok, "5.6.7.8")).status, 200)
+})
+
+test("faucet: only eligible wallets, once each", async () => {
+	const { app, chain } = setup()
+	const w = Keypair.random().publicKey()
+	assert.equal((await post(app, "/faucet", { wallet: w })).status, 403)
+	chain.eligible.add(w)
+	const r = await post(app, "/faucet", { wallet: w })
+	assert.equal(r.status, 200)
+	assert.deepEqual(chain.sent.map((s) => s.method), ["mint"])
+	assert.equal((await post(app, "/faucet", { wallet: w })).status, 409)
+	assert.equal((await post(app, "/faucet", { wallet: "nope" })).status, 400)
+})
+
+test.after(async () => {
+	await (globalThis as { curve_bn128?: { terminate(): Promise<void> } }).curve_bn128?.terminate()
+})
