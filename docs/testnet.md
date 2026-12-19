@@ -144,3 +144,22 @@ IDs: [deployments/testnet.json](../deployments/testnet.json) (registry `CB63IKWA
 - token.mint(A, 1000) by the issuer `f00cf7bcaa9ce5ea4522f81185b8309c4fb8372df1e1a09cd57cd1432b1b9f4d`
 - pool.deposit(A, 600) `a0b69882e94d643d77559f74e1b536eedff5d1609a10d30b470df66de2a71d8f`
 - token.mint(B) and transfer A→B rejected with `Error(Contract, #1)` (NotEligible)
+
+## Live demo run (production)
+
+https://munis-gilt.vercel.app on 2026-12-19, site storage and proving-key cache cleared first.
+Fresh demo wallet `GAGGGUPTUP5B4AMQLLMAYKSDPQASSSJWVTTNCO2VQAUZQCBYL3LAWPAX`, funded by Friendbot.
+Proof made in the browser in 0.57 s (including the first download of the 10 MB keys, the whole flow took 43 s).
+
+| Step | Tx | Fee (stroops) |
+| --- | --- | --- |
+| Issuer publishes root (POST /api/credential) | [`95285d8c8282379d8bae477c9d7c06ae7f5996bcf1240dd52ac6e965ef6461fa`](https://stellar.expert/explorer/testnet/tx/95285d8c8282379d8bae477c9d7c06ae7f5996bcf1240dd52ac6e965ef6461fa) | 1,491,118 |
+| registry.prove (wallet-signed) | [`9eafb794ee7f2a47a997fbcf64f370eb70f7b88a258a4cf3c0e4ad1bdfa74a31`](https://stellar.expert/explorer/testnet/tx/9eafb794ee7f2a47a997fbcf64f370eb70f7b88a258a4cf3c0e4ad1bdfa74a31) | 1,688,906 |
+| token.mint 1000 by the issuer (POST /api/faucet) | [`bd9b3a6abdb9698b5bc8962f01c3c7dedb29603b877e5c5fe8395cab4ebfc456`](https://stellar.expert/explorer/testnet/tx/bd9b3a6abdb9698b5bc8962f01c3c7dedb29603b877e5c5fe8395cab4ebfc456) | 361,324 |
+| pool.deposit 600 (wallet-signed) | [`a4eca4bcd91691769a801af97f924b2d242d71b7bd52323eb061801576344e18`](https://stellar.expert/explorer/testnet/tx/a4eca4bcd91691769a801af97f924b2d242d71b7bd52323eb061801576344e18) | 1,974,522 |
+
+Balances afterwards: 400 MTB in the wallet, 600 pool shares. "What the chain sees" showed the pass
+(policy, expiry 2027-01-18, issuer, nullifier) and no personal data. "Try to break it" (simulated):
+replay → `NullifierUsed`, another wallet → `WalletMismatch`, transfer to a wallet with no pass → `NotEligible`.
+`npm run check:live`: all 8 checks OK. Issuer `/api/health` 0.57 s and `/api/policy` 0.40 s warm;
+`/api/credential` and `/api/faucet` take ~5 s because they wait for their testnet transaction.
