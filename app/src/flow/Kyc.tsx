@@ -1,3 +1,4 @@
+import { IconDownload, IconIdBadge2 } from "@tabler/icons-react"
 import { useState } from "react"
 import { COUNTRIES } from "../munis/config"
 import { requestCredential } from "../munis/issuerApi"
@@ -45,7 +46,7 @@ export function Kyc({ flow }: { flow: Flow }) {
 					Your credential secret stays in this browser. The issuer only saw
 					Poseidon(secret).{" "}
 					<button className={s.preset} onClick={() => exportSecret(state)}>
-						Export credential
+						<IconDownload size={16} stroke={1.75} /> Export credential
 					</button>
 				</p>
 			</>
@@ -129,7 +130,7 @@ export function Kyc({ flow }: { flow: Flow }) {
 					)
 				}
 			>
-				Get credential
+				<IconIdBadge2 size={18} stroke={1.75} /> Get credential
 			</button>
 		</>
 	)
