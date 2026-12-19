@@ -283,3 +283,7 @@
 .btn:hover:not(:disabled) {
 	transform: translateY(-1px);
 }
+.preset:disabled {
+	opacity: 0.4;
+	cursor: default;
+}
