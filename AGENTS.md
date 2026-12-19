@@ -1,7 +1,9 @@
 # AGENTS.md
 
 How to install, build, test, deploy and verify Munis. Written for people and AI agents judging or
-changing the repo. Every command below was run from a fresh clone.
+changing the repo. Every command below was run from a fresh clone on 2026-12-19 (macOS, Node 24,
+stellar-cli 30.0.1, circom 2.2.3): all passed, including `npm run demo` and `npm run demo:local` on testnet.
+Live demo: https://munis-gilt.vercel.app
 
 ## Repo map
 
