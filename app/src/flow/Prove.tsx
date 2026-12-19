@@ -1,3 +1,4 @@
+import { IconCircleCheck, IconFingerprint } from "@tabler/icons-react"
 import { useState } from "react"
 import { deployment } from "../munis/config"
 import * as contracts from "../munis/contracts"
@@ -18,9 +19,11 @@ export function Prove({ flow }: { flow: Flow }) {
 		return (
 			<>
 				<p>
-					<span className={s.ok}>Pass issued.</span> Proof made in your browser
-					in {(state.proved.ms / 1000).toFixed(2)} s and checked on-chain by the
-					Munis registry.
+					<span className={s.ok}>
+						<IconCircleCheck size={18} stroke={2} /> Pass issued.
+					</span>{" "}
+					Proof made in your browser in {(state.proved.ms / 1000).toFixed(2)} s
+					and checked on-chain by the Munis registry.
 				</p>
 				<TxLink hash={state.proveTx} label="registry.prove" />
 			</>
@@ -95,6 +98,7 @@ export function Prove({ flow }: { flow: Flow }) {
 				</p>
 			)}
 			<button className={s.btn} disabled={!!busy} onClick={go}>
+				<IconFingerprint size={18} stroke={1.75} />
 				{state.proved ? "Submit proof again" : "Prove eligibility"}
 			</button>
 		</>
