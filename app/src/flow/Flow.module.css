@@ -103,7 +103,8 @@
 	font-weight: 600;
 }
 .active .num {
-	background: #111;
+	background: var(--ink);
+	border-color: var(--ink);
 	color: #fff;
 }
 .done .num {
