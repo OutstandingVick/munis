@@ -295,3 +295,9 @@
 	opacity: 0.4;
 	cursor: default;
 }
+.form input:focus,
+.form select:focus {
+	outline: none;
+	border-color: var(--ink);
+	background: var(--surface);
+}
