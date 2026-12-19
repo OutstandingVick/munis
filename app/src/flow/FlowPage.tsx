@@ -1,3 +1,8 @@
+import {
+	IconBrandGithub,
+	IconFlask,
+	IconShieldCheck,
+} from "@tabler/icons-react"
 import { contractLink, deployment } from "../munis/config"
 import { Break } from "./Break"
 import { ChainView } from "./ChainView"
@@ -6,11 +11,6 @@ import s from "./Flow.module.css"
 import { Invest } from "./Invest"
 import { Kyc } from "./Kyc"
 import { Prove } from "./Prove"
-import {
-	IconBrandGithub,
-	IconFlask,
-	IconShieldCheck,
-} from "@tabler/icons-react"
 import { Card, ErrorBox } from "./ui"
 import { useFlow } from "./useFlow"
 import { Waves } from "./Waves"
