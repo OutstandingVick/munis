@@ -275,7 +275,7 @@
 .compare {
 	display: grid;
 	grid-template-columns: 1fr 1fr;
-	gap: 12px;
+	gap: 14px;
 }
 .compare > div {
 	border: 1px solid #ddd;
