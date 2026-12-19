@@ -413,3 +413,21 @@
 		padding: 18px;
 	}
 }
+.busy {
+	display: inline-flex;
+	align-items: center;
+	gap: 8px;
+	font-size: 14px;
+	padding: 8px 16px;
+	margin: 0 0 16px;
+	border-radius: var(--pill);
+	background: var(--accent);
+}
+.spin {
+	animation: spin 0.9s linear infinite;
+}
+@keyframes spin {
+	to {
+		transform: rotate(360deg);
+	}
+}

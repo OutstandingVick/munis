@@ -1,6 +1,7 @@
 import {
 	IconBrandGithub,
 	IconFlask,
+	IconLoader2,
 	IconShieldCheck,
 } from "@tabler/icons-react"
 import { contractLink, deployment } from "../munis/config"
@@ -64,7 +65,11 @@ export default function FlowPage() {
 					</li>
 				))}
 			</ol>
-			{busy && <p className={s.muted}>{busy}</p>}
+			{busy && (
+				<p className={s.busy} role="status">
+					<IconLoader2 size={16} className={s.spin} /> {busy}
+				</p>
+			)}
 			<ErrorBox error={error} />
 			<Card
 				n={1}
