@@ -391,3 +391,15 @@
 	font-size: 18px;
 	letter-spacing: -0.02em;
 }
+.navLink {
+	display: inline-flex;
+	align-items: center;
+	gap: 6px;
+	font-size: 14px;
+	font-weight: 500;
+	text-decoration: none;
+	padding: 8px 16px;
+	border: 1px solid var(--line-2);
+	border-radius: var(--pill);
+	background: var(--surface);
+}
