@@ -313,3 +313,7 @@
 	border-color: var(--ink);
 	background: var(--surface);
 }
+.kv dt:first-of-type,
+.kv dd:first-of-type {
+	border-top: 0;
+}
