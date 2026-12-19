@@ -346,3 +346,14 @@
 	background: var(--accent);
 	border-color: transparent;
 }
+.eyebrow {
+	display: inline-flex;
+	align-items: center;
+	gap: 8px;
+	font-size: 12px;
+	font-weight: 600;
+	text-transform: uppercase;
+	letter-spacing: 0.12em;
+	color: var(--ink-2);
+	margin-bottom: 18px;
+}
