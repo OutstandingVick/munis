@@ -1,0 +1,10 @@
+/* Design tokens: light grey canvas, black ink, lavender-to-peach accent. */
+:root {
+	--bg: #f4f4f2;
+	--surface: #ffffff;
+	--ink: #0b0b0c;
+	--ink-2: #3d3d42;
+	--ink-3: #75757c;
+	--line: #e4e4e1;
+	--line-2: #d3d3cf;
+}
