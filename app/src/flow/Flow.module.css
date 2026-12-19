@@ -225,6 +225,10 @@
 }
 .tx {
 	font-size: 14px;
+	display: inline-flex;
+	align-items: center;
+	gap: 6px;
+	margin: 4px 12px 4px 0;
 }
 .ok {
 	color: #17603a;
