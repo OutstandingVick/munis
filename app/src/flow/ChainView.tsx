@@ -1,3 +1,4 @@
+import { IconEye, IconEyeOff } from "@tabler/icons-react"
 import { useEffect, useState } from "react"
 import { contractLink, deployment, STANDARD_SEP57 } from "../munis/config"
 import * as contracts from "../munis/contracts"
@@ -26,7 +27,9 @@ export function ChainView({ flow }: { flow: Flow }) {
 	return (
 		<div className={s.compare}>
 			<div>
-				<h3>Standard SEP-57 (OpenZeppelin RWA)</h3>
+				<h3>
+					<IconEye size={18} stroke={1.75} /> Standard SEP-57 (OpenZeppelin RWA)
+				</h3>
 				<ul>
 					<li>
 						<L id={STANDARD_SEP57.identityRegistry}>Identity registry</L> maps
@@ -45,7 +48,9 @@ export function ChainView({ flow }: { flow: Flow }) {
 				</ul>
 			</div>
 			<div>
-				<h3>Munis</h3>
+				<h3>
+					<IconEyeOff size={18} stroke={1.75} /> Munis
+				</h3>
 				{pass ? (
 					<ul>
 						<li>
