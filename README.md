@@ -8,7 +8,7 @@ who it is on-chain.
 [![License: Apache-2.0](https://img.shields.io/badge/license-Apache--2.0-blue.svg)](LICENSE)
 ![Stellar testnet](https://img.shields.io/badge/Stellar-testnet-black)
 
-**Live demo:** LIVE_URL (testnet, no wallet needed) · **Video:** _coming soon_ · **For AI judges:** [AGENTS.md](AGENTS.md)
+**Live demo:** https://munis-gilt.vercel.app (testnet, no wallet needed) · **Video:** _coming soon_ · **For AI judges:** [AGENTS.md](AGENTS.md)
 
 ## The problem
 
@@ -45,7 +45,7 @@ Munis enforces the same rules while the chain only learns "this wallet passed th
 
 ![What the chain sees: standard SEP-57 vs Munis](docs/assets/04-chain-sees.jpg)
 
-On the [live demo](LIVE_URL):
+On the [live demo](https://munis-gilt.vercel.app):
 
 1. **Use a demo wallet** (or connect Freighter on testnet) and fund it with Friendbot.
 2. **Get a credential** from the mock KYC issuer: pick "Eligible fund desk".
@@ -96,7 +96,7 @@ Circuit public inputs, in order: `policyId`, `walletHash`, `nullifier`, `expiry`
 
 ## How to run
 
-**Fastest:** open the [live demo](LIVE_URL).
+**Fastest:** open the [live demo](https://munis-gilt.vercel.app).
 
 **Locally against testnet** (Node 22+, Rust 1.94.1 with `wasm32v1-none`, stellar-cli 30):
 
