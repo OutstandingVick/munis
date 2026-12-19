@@ -321,12 +321,7 @@
 	flex-wrap: wrap;
 	align-items: center;
 }
-@media (max-width: 600px) {
-	.form,
-	.compare {
-		grid-template-columns: 1fr;
-	}
-}
+
 .btn:hover:not(:disabled) {
 	transform: translateY(-1px);
 }
@@ -405,4 +400,16 @@
 	border: 1px solid var(--line-2);
 	border-radius: var(--pill);
 	background: var(--surface);
+}
+@media (max-width: 600px) {
+	.form,
+	.compare {
+		grid-template-columns: 1fr;
+	}
+	.body {
+		padding-left: 0;
+	}
+	.card {
+		padding: 18px;
+	}
 }
