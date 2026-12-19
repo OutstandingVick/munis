@@ -1,3 +1,9 @@
+import {
+	IconCoin,
+	IconLogout,
+	IconUserCircle,
+	IconWallet,
+} from "@tabler/icons-react"
 import { useEffect, useState } from "react"
 import { accountLink, deployment } from "../munis/config"
 import { getPolicy } from "../munis/issuerApi"
@@ -41,14 +47,14 @@ export function Connect({ flow }: { flow: Flow }) {
 						disabled={!!busy}
 						onClick={() => connect("kit")}
 					>
-						Connect wallet
+						<IconWallet size={18} stroke={1.75} /> Connect wallet
 					</button>
 					<button
 						className={`${s.btn} ${s.ghost}`}
 						disabled={!!busy}
 						onClick={() => connect("demo")}
 					>
-						Use a demo wallet
+						<IconUserCircle size={18} stroke={1.75} /> Use a demo wallet
 					</button>
 				</div>
 			</>
@@ -95,7 +101,7 @@ export function Connect({ flow }: { flow: Flow }) {
 							})
 						}
 					>
-						Fund with Friendbot
+						<IconCoin size={18} stroke={1.75} /> Fund with Friendbot
 					</button>
 				)}
 				<button
@@ -116,7 +122,7 @@ export function Connect({ flow }: { flow: Flow }) {
 						})
 					}
 				>
-					Disconnect
+					<IconLogout size={18} stroke={1.75} /> Disconnect
 				</button>
 			</div>
 		</>
