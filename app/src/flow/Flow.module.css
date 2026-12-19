@@ -161,8 +161,8 @@
 	cursor: pointer;
 }
 .preset[aria-pressed="true"] {
-	border-color: #111;
-	background: #111;
+	border-color: var(--ink);
+	background: var(--ink);
 	color: #fff;
 }
 .form {
