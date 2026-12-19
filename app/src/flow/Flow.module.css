@@ -19,12 +19,15 @@
 	margin: 0 0 28px;
 }
 .mock {
-	background: #fff6d6;
-	border: 1px solid #e8c95a;
-	padding: 8px 12px;
-	border-radius: 6px;
+	display: flex;
+	gap: 10px;
+	align-items: flex-start;
+	background: var(--warn-bg);
+	border: 1px solid #efe0b4;
+	padding: 12px 16px;
+	border-radius: var(--r-md);
 	font-size: 14px;
-	margin-bottom: 20px;
+	margin-bottom: 28px;
 }
 .steps {
 	display: flex;
