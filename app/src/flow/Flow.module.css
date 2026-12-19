@@ -208,7 +208,14 @@
 	overflow: hidden;
 }
 .kv dt {
-	color: #666;
+	color: var(--ink-3);
+	font-size: 11px;
+	font-weight: 600;
+	text-transform: uppercase;
+	letter-spacing: 0.08em;
+	padding: 10px 14px;
+	background: var(--bg);
+	border-top: 1px solid var(--line);
 }
 .kv dd {
 	margin: 0;
