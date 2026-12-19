@@ -309,9 +309,15 @@
 	font-size: 14px;
 }
 .footer {
-	margin-top: 30px;
+	margin-top: 40px;
+	padding-top: 20px;
+	border-top: 1px solid var(--line);
 	font-size: 13px;
-	color: #666;
+	color: var(--ink-3);
+	display: flex;
+	gap: 14px;
+	flex-wrap: wrap;
+	align-items: center;
 }
 @media (max-width: 600px) {
 	.form,
