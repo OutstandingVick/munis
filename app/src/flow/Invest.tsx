@@ -1,3 +1,4 @@
+import { IconBuildingBank, IconCoins } from "@tabler/icons-react"
 import { useCallback, useEffect, useState } from "react"
 import * as contracts from "../munis/contracts"
 import { requestTbills } from "../munis/issuerApi"
@@ -36,7 +37,7 @@ export function Invest({ flow }: { flow: Flow }) {
 						})
 					}
 				>
-					Get demo T-bills
+					<IconCoins size={18} stroke={1.75} /> Get demo T-bills
 				</button>
 				<button
 					className={s.btn}
@@ -48,7 +49,7 @@ export function Invest({ flow }: { flow: Flow }) {
 						})
 					}
 				>
-					Deposit 600 into the pool
+					<IconBuildingBank size={18} stroke={1.75} /> Deposit 600 into the pool
 				</button>
 			</div>
 			<TxLink hash={state.faucetTx} label="token.mint (by issuer)" />
