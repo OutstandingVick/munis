@@ -238,8 +238,11 @@
 	gap: 4px;
 }
 .bad {
-	color: #a32020;
+	color: var(--bad);
 	font-weight: 600;
+	display: inline-flex;
+	align-items: center;
+	gap: 4px;
 }
 .error {
 	background: #fdecec;
