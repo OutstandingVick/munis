@@ -118,10 +118,10 @@
 }
 .row {
 	display: flex;
-	gap: 8px;
+	gap: 10px;
 	flex-wrap: wrap;
 	align-items: center;
-	margin: 8px 0;
+	margin: 12px 0;
 }
 .btn {
 	font: inherit;
