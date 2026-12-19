@@ -295,6 +295,8 @@
 .compare ul {
 	margin: 0;
 	padding-left: 18px;
+	display: grid;
+	gap: 6px;
 }
 .checks {
 	list-style: none;
