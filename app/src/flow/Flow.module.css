@@ -113,7 +113,8 @@
 	color: #fff;
 }
 .body {
-	margin-top: 12px;
+	margin-top: 16px;
+	padding-left: 44px;
 }
 .row {
 	display: flex;
