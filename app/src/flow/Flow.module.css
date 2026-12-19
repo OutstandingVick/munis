@@ -194,7 +194,7 @@
 	border-radius: var(--r-sm);
 }
 .muted {
-	color: #666;
+	color: var(--ink-3);
 	font-size: 14px;
 }
 .kv {
