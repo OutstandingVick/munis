@@ -25,3 +25,10 @@
 	--serif: "Baskervville", Georgia, serif;
 	--mono: ui-monospace, "SF Mono", Menlo, monospace;
 }
+:root {
+	--r-sm: 10px;
+	--r-md: 16px;
+	--r-lg: 24px;
+	--pill: 999px;
+	--shadow: 0 1px 2px rgb(0 0 0 / 4%), 0 8px 24px rgb(0 0 0 / 4%);
+}
