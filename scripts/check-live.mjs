@@ -53,10 +53,12 @@ await check("proving key (immutable cache)", async () => {
   const bundle = await (await get(js)).text();
   const zkey = bundle.match(/\/assets\/eligibility-[\w-]+\.zkey/)?.[0];
   if (!zkey) throw new Error("no zkey URL in bundle");
-  const r = await get(zkey, { method: "HEAD" });
+  const r = await get(zkey);
   const cc = r.headers.get("cache-control") ?? "";
   if (!cc.includes("immutable")) throw new Error(`cache-control: ${cc}`);
-  return `${zkey} ${(Number(r.headers.get("content-length")) / 1e6).toFixed(1)} MB`;
+  const size = (await r.arrayBuffer()).byteLength;
+  if (size < 1e6) throw new Error(`zkey is only ${size} bytes`);
+  return `${zkey} ${(size / 1e6).toFixed(1)} MB`;
 });
 
 await check("issuer /api/health", async () => {
