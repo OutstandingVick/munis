@@ -304,8 +304,8 @@
 	margin: 8px 0;
 }
 .checks li {
-	padding: 8px 0;
-	border-top: 1px solid #eee;
+	padding: 14px 0;
+	border-top: 1px solid var(--line);
 	font-size: 14px;
 }
 .footer {
