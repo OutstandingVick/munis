@@ -150,10 +150,14 @@
 .preset {
 	font: inherit;
 	font-size: 14px;
-	padding: 6px 10px;
-	border-radius: 6px;
-	border: 1px solid #bbb;
-	background: #fafafa;
+	display: inline-flex;
+	align-items: center;
+	gap: 6px;
+	padding: 7px 14px;
+	border-radius: var(--pill);
+	border: 1px solid var(--line-2);
+	background: var(--surface);
+	color: var(--ink);
 	cursor: pointer;
 }
 .preset[aria-pressed="true"] {
