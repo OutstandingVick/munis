@@ -261,11 +261,11 @@
 	margin-left: 0;
 }
 .bar {
-	height: 8px;
-	background: #eee;
-	border-radius: 4px;
+	height: 6px;
+	background: var(--bg);
+	border-radius: var(--pill);
 	overflow: hidden;
-	margin: 8px 0;
+	margin: 12px 0;
 }
 .bar > div {
 	height: 100%;
