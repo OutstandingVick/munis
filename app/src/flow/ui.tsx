@@ -1,3 +1,4 @@
+import { IconCheck } from "@tabler/icons-react"
 import { type ReactNode } from "react"
 import { txLink } from "../munis/config"
 import { type MunisError } from "../munis/errors"
@@ -41,7 +42,10 @@ export function Card({
 			className={`${s.card} ${active ? s.active : ""} ${done ? s.done : ""}`}
 		>
 			<h2>
-				<span className={s.num}>{done ? "✓" : n}</span> {title}
+				<span className={s.num}>
+					{done ? <IconCheck size={16} stroke={2.5} /> : n}
+				</span>{" "}
+				{title}
 			</h2>
 			{(active || done) && <div className={s.body}>{children}</div>}
 		</section>
