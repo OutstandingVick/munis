@@ -20,3 +20,8 @@
 	--bad-bg: #fbeceb;
 	--warn-bg: #fbf3df;
 }
+:root {
+	--sans: "Epilogue Variable", system-ui, sans-serif;
+	--serif: "Baskervville", Georgia, serif;
+	--mono: ui-monospace, "SF Mono", Menlo, monospace;
+}
