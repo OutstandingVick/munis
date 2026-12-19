@@ -91,13 +91,16 @@
 }
 .num {
 	display: inline-flex;
-	width: 26px;
-	height: 26px;
+	flex: none;
+	width: 32px;
+	height: 32px;
 	border-radius: 50%;
-	background: #eee;
+	background: var(--bg);
+	border: 1px solid var(--line);
 	align-items: center;
 	justify-content: center;
 	font-size: 13px;
+	font-weight: 600;
 }
 .active .num {
 	background: #111;
