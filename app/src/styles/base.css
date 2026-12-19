@@ -28,3 +28,10 @@ code {
 	padding: 1px 6px;
 	border-radius: 6px;
 }
+::selection {
+	background: var(--lavender);
+}
+:focus-visible {
+	outline: 2px solid var(--ink);
+	outline-offset: 2px;
+}
