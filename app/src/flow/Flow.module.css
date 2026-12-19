@@ -257,10 +257,8 @@
 	font-size: 14px;
 }
 .error code {
-	background: #fff;
-	padding: 1px 6px;
-	border-radius: 4px;
-	margin-left: 6px;
+	background: var(--surface);
+	margin-left: 0;
 }
 .bar {
 	height: 8px;
