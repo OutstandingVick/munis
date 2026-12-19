@@ -6,8 +6,11 @@
 	line-height: 1.55;
 }
 .page h1 {
-	font-size: 28px;
-	margin: 0 0 4px;
+	font-size: clamp(40px, 7vw, 72px);
+	font-weight: 600;
+	letter-spacing: -0.035em;
+	line-height: 1;
+	margin: 0 0 18px;
 }
 .lede {
 	color: #444;
