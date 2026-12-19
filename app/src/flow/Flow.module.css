@@ -330,3 +330,7 @@
 .kv dd:first-of-type {
 	border-top: 0;
 }
+.compare > div:last-child {
+	background: var(--accent);
+	border-color: transparent;
+}
