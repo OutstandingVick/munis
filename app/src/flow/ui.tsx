@@ -1,4 +1,8 @@
-import { IconCheck } from "@tabler/icons-react"
+import {
+	IconAlertTriangle,
+	IconArrowUpRight,
+	IconCheck,
+} from "@tabler/icons-react"
 import { type ReactNode } from "react"
 import { txLink } from "../munis/config"
 import { type MunisError } from "../munis/errors"
@@ -13,13 +17,15 @@ export const TxLink = ({
 }) =>
 	hash ? (
 		<a className={s.tx} href={txLink(hash)} target="_blank" rel="noreferrer">
-			{label} ↗ <code>{hash.slice(0, 10)}…</code>
+			{label} <IconArrowUpRight size={14} stroke={2} />{" "}
+			<code>{hash.slice(0, 10)}…</code>
 		</a>
 	) : null
 
 export const ErrorBox = ({ error }: { error?: MunisError }) =>
 	error ? (
 		<div className={s.error} role="alert">
+			<IconAlertTriangle size={18} stroke={1.75} />
 			<strong>{error.message}</strong> <code>{error.name}</code>
 		</div>
 	) : null
