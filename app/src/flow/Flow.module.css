@@ -59,8 +59,9 @@
 	color: #fff;
 }
 .steps li.past {
-	background: #e3f4e8;
-	color: #17603a;
+	background: var(--good-bg);
+	border-color: transparent;
+	color: var(--good);
 }
 .card {
 	border: 1px solid #ddd;
