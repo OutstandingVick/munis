@@ -54,7 +54,8 @@
 	gap: 6px;
 }
 .steps li.now {
-	background: #111;
+	background: var(--ink);
+	border-color: var(--ink);
 	color: #fff;
 }
 .steps li.past {
