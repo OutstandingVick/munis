@@ -174,9 +174,12 @@
 .form label {
 	display: flex;
 	flex-direction: column;
-	font-size: 13px;
-	color: #444;
-	gap: 4px;
+	font-size: 11px;
+	font-weight: 600;
+	text-transform: uppercase;
+	letter-spacing: 0.08em;
+	color: var(--ink-3);
+	gap: 6px;
 }
 .form input,
 .form select {
