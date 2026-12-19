@@ -11,3 +11,12 @@ body {
 	font-family: var(--sans);
 	-webkit-font-smoothing: antialiased;
 }
+a {
+	color: inherit;
+	text-decoration: underline;
+	text-decoration-color: var(--line-2);
+	text-underline-offset: 3px;
+}
+a:hover {
+	text-decoration-color: var(--ink);
+}
