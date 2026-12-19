@@ -143,8 +143,9 @@
 	cursor: default;
 }
 .ghost {
-	background: #fff;
-	color: #111;
+	background: transparent;
+	color: var(--ink);
+	border-color: var(--line-2);
 }
 .preset {
 	font: inherit;
