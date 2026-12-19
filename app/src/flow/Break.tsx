@@ -1,4 +1,9 @@
 import { Keypair } from "@stellar/stellar-sdk"
+import {
+	IconAlertTriangle,
+	IconHammer,
+	IconShieldCheck,
+} from "@tabler/icons-react"
 import { useState } from "react"
 import * as contracts from "../munis/contracts"
 import { explain, type MunisError } from "../munis/errors"
@@ -88,6 +93,7 @@ export function Break({ flow }: { flow: Flow }) {
 								disabled={!!running}
 								onClick={() => attempt(a.key, a.run, a.where)}
 							>
+								<IconHammer size={16} stroke={1.75} />
 								{running === a.key ? "Trying…" : "Try it"}
 							</button>
 						</div>
@@ -97,11 +103,13 @@ export function Break({ flow }: { flow: Flow }) {
 						{r &&
 							(r.ok ? (
 								<div className={s.bad}>
-									It went through. That should not happen.
+									<IconAlertTriangle size={16} /> It went through. That should
+									not happen.
 								</div>
 							) : (
 								<div className={r.error?.name === a.expect ? s.ok : s.bad}>
-									Blocked: {r.error?.message} <code>{r.error?.name}</code>
+									<IconShieldCheck size={16} /> Blocked: {r.error?.message}{" "}
+									<code>{r.error?.name}</code>
 								</div>
 							))}
 					</li>
