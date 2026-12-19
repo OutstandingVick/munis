@@ -83,7 +83,7 @@
 	color: var(--ink-3);
 }
 .card.active {
-	border-color: #111;
+	border-color: var(--ink);
 }
 .card.active h2,
 .card.done h2 {
