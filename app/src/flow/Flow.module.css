@@ -368,3 +368,12 @@
 	padding: 40px 0 8px;
 	margin-bottom: 8px;
 }
+.waves {
+	position: absolute;
+	inset: 0 -20px auto auto;
+	width: 60%;
+	height: 100%;
+	pointer-events: none;
+	opacity: 0.55;
+	z-index: -1;
+}
