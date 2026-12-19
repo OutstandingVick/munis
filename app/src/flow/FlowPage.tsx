@@ -6,8 +6,14 @@ import s from "./Flow.module.css"
 import { Invest } from "./Invest"
 import { Kyc } from "./Kyc"
 import { Prove } from "./Prove"
+import {
+	IconBrandGithub,
+	IconFlask,
+	IconShieldCheck,
+} from "@tabler/icons-react"
 import { Card, ErrorBox } from "./ui"
 import { useFlow } from "./useFlow"
+import { Waves } from "./Waves"
 
 const STEPS = ["Connect", "Mock KYC", "Prove", "Invest", "Done"]
 
@@ -16,14 +22,37 @@ export default function FlowPage() {
 	const { step, busy, error } = flow
 	return (
 		<main className={s.page}>
-			<h1>Munis</h1>
-			<p className={s.lede}>
-				Prove you may hold a regulated token, without putting who you are
-				on-chain. A zero-knowledge pass for SEP-57 tokens on Stellar.
-			</p>
+			<nav className={s.nav}>
+				<span className={s.brand}>
+					<IconShieldCheck size={22} stroke={1.75} /> Munis
+				</span>
+				<a
+					className={s.navLink}
+					href="https://github.com/OutstandingVick/munis"
+					target="_blank"
+					rel="noreferrer"
+				>
+					<IconBrandGithub size={16} stroke={1.75} /> Source
+				</a>
+			</nav>
+			<header className={s.hero}>
+				<Waves />
+				<div className={s.eyebrow}>Zero-knowledge · SEP-57 · Stellar</div>
+				<h1>
+					Prove you&apos;re <span className={s.serif}>eligible</span>, not who
+					you are.
+				</h1>
+				<p className={s.lede}>
+					A zero-knowledge pass for regulated tokens on Stellar. Your browser
+					makes the proof; the chain checks it and learns nothing about you.
+				</p>
+			</header>
 			<div className={s.mock}>
-				<b>Testnet demo.</b> The KYC step is a MOCK issuer: it approves whatever
-				you type. Tokens have no value.
+				<IconFlask size={18} stroke={1.75} />
+				<span>
+					<b>Testnet demo.</b> The KYC step is a MOCK issuer: it approves
+					whatever you type. Tokens have no value.
+				</span>
 			</div>
 			<ol className={s.steps}>
 				{STEPS.map((name, i) => (

@@ -136,7 +136,9 @@
 	background: var(--ink);
 	color: #fff;
 	cursor: pointer;
-	transition: transform 0.15s, background 0.15s;
+	transition:
+		transform 0.15s,
+		background 0.15s;
 }
 .btn:disabled {
 	opacity: 0.35;
@@ -365,6 +367,7 @@
 }
 .hero {
 	position: relative;
+	isolation: isolate;
 	padding: 40px 0 8px;
 	margin-bottom: 8px;
 }
