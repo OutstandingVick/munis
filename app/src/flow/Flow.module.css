@@ -275,3 +275,6 @@
 		grid-template-columns: 1fr;
 	}
 }
+.btn:hover:not(:disabled) {
+	transform: translateY(-1px);
+}
