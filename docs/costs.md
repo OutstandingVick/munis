@@ -101,3 +101,14 @@ Not measured: a mid-range laptop or a real phone. The browser's mobile emulation
 throttle the CPU, so it says nothing about phone speed. snarkjs on mid-range phones is usually
 3–6× slower than a laptop, which would be about 1.5–3 s, still far under the 20 s fallback threshold.
 The server-side proving fallback wasn't needed.
+
+## Production (live demo, 2026-12-19)
+
+| | |
+| --- | --- |
+| Browser proving, first visit (keys not cached) | 0.57 s proof; keys 10 MB (6.7 MB zkey + 3.3 MB wasm), served with immutable caching |
+| registry.prove fee | 1,688,906 stroops (0.17 XLM) |
+| pool.deposit fee | 1,974,522 stroops |
+| Issuer publish_root fee | 1,491,118 stroops |
+| Issuer /api/health, /api/policy | 0.57 s, 0.40 s |
+| Issuer /api/credential, /api/faucet | ~5 s (they wait for their testnet transaction) |
