@@ -13,3 +13,10 @@
 	--peach: #f9d3bd;
 	--accent: linear-gradient(120deg, var(--lavender), var(--peach));
 }
+:root {
+	--good: #1d6b43;
+	--good-bg: #e6f3ec;
+	--bad: #a3262a;
+	--bad-bg: #fbeceb;
+	--warn-bg: #fbf3df;
+}
