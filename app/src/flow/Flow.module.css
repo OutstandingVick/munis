@@ -231,8 +231,11 @@
 	margin: 4px 12px 4px 0;
 }
 .ok {
-	color: #17603a;
+	color: var(--good);
 	font-weight: 600;
+	display: inline-flex;
+	align-items: center;
+	gap: 4px;
 }
 .bad {
 	color: #a32020;
