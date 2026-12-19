@@ -8,3 +8,8 @@
 	--line: #e4e4e1;
 	--line-2: #d3d3cf;
 }
+:root {
+	--lavender: #cfc6f4;
+	--peach: #f9d3bd;
+	--accent: linear-gradient(120deg, var(--lavender), var(--peach));
+}
