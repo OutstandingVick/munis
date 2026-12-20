@@ -32,3 +32,9 @@
 	--pill: 999px;
 	--shadow: 0 1px 2px rgb(0 0 0 / 4%), 0 8px 24px rgb(0 0 0 / 4%);
 }
+:root {
+	--on-ink: #ffffff;
+	--warn-line: #efe0b4;
+	--bad-line: #efc5c3;
+	--wave: #c9c9c4;
+}
