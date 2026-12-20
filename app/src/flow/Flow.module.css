@@ -23,7 +23,7 @@
 	gap: 10px;
 	align-items: flex-start;
 	background: var(--warn-bg);
-	border: 1px solid #efe0b4;
+	border: 1px solid var(--warn-line);
 	padding: 12px 16px;
 	border-radius: var(--r-md);
 	font-size: 14px;
@@ -87,7 +87,7 @@
 }
 .card.active h2,
 .card.done h2 {
-	color: #111;
+	color: var(--ink);
 }
 .num {
 	display: inline-flex;
@@ -252,7 +252,7 @@
 	align-items: center;
 	flex-wrap: wrap;
 	background: var(--bad-bg);
-	border: 1px solid #efc5c3;
+	border: 1px solid var(--bad-line);
 	padding: 12px 16px;
 	border-radius: var(--r-md);
 	margin: 12px 0;
