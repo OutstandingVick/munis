@@ -6,6 +6,17 @@
 		<meta name="theme-color" content="#f4f4f2" />
 		<link rel="icon" type="image/x-icon" href="/favicon.ico" />
 		<title>Munis · private eligibility for SEP-57 tokens</title>
+		<script>
+			// Set the theme before first paint to avoid a flash.
+			try {
+				var t = localStorage.getItem("munis-theme")
+				if (t !== "light" && t !== "dark")
+					t = matchMedia("(prefers-color-scheme: dark)").matches
+						? "dark"
+						: "light"
+				document.documentElement.dataset.theme = t
+			} catch (e) {}
+		</script>
 	</head>
 	<body>
 		<div id="root"></div>
