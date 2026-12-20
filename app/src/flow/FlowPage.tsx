@@ -12,9 +12,9 @@ import s from "./Flow.module.css"
 import { Invest } from "./Invest"
 import { Kyc } from "./Kyc"
 import { Prove } from "./Prove"
+import { ThemeToggle } from "./ThemeToggle"
 import { Card, ErrorBox } from "./ui"
 import { useFlow } from "./useFlow"
-import { ThemeToggle } from "./ThemeToggle"
 import { Waves } from "./Waves"
 
 const STEPS = ["Connect", "Mock KYC", "Prove", "Invest", "Done"]
