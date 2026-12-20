@@ -48,3 +48,17 @@
 	--line-2: #3a3a40;
 	--on-ink: #0e0e10;
 }
+:root[data-theme="dark"] {
+	--lavender: #4b4280;
+	--peach: #7a4a37;
+	--good: #6fd19a;
+	--good-bg: #14301f;
+	--bad: #ff8a85;
+	--bad-bg: #3a1716;
+	--warn-bg: #2e2714;
+	--warn-line: #5a4a1f;
+	--bad-line: #6a2a28;
+	--wave: #2c2c31;
+	--shadow: 0 1px 2px rgb(0 0 0 / 40%);
+	color-scheme: dark;
+}
