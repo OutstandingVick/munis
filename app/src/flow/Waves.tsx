@@ -10,7 +10,7 @@ export function Waves() {
 	return (
 		<svg className={s.waves} viewBox="0 0 720 260" aria-hidden>
 			{lines.map((d) => (
-				<path key={d} d={d} fill="none" stroke="#c9c9c4" strokeWidth="1" />
+				<path key={d} d={d} fill="none" stroke="var(--wave)" strokeWidth="1" />
 			))}
 		</svg>
 	)
