@@ -56,7 +56,7 @@
 .steps li.now {
 	background: var(--ink);
 	border-color: var(--ink);
-	color: #fff;
+	color: var(--on-ink);
 }
 .steps li.past {
 	background: var(--good-bg);
@@ -105,12 +105,12 @@
 .active .num {
 	background: var(--ink);
 	border-color: var(--ink);
-	color: #fff;
+	color: var(--on-ink);
 }
 .done .num {
 	background: var(--good);
 	border-color: var(--good);
-	color: #fff;
+	color: var(--on-ink);
 }
 .body {
 	margin-top: 16px;
@@ -134,7 +134,7 @@
 	border-radius: var(--pill);
 	border: 1px solid var(--ink);
 	background: var(--ink);
-	color: #fff;
+	color: var(--on-ink);
 	cursor: pointer;
 	transition:
 		transform 0.15s,
@@ -165,7 +165,7 @@
 .preset[aria-pressed="true"] {
 	border-color: var(--ink);
 	background: var(--ink);
-	color: #fff;
+	color: var(--on-ink);
 }
 .form {
 	display: grid;
