@@ -14,6 +14,7 @@ import { Kyc } from "./Kyc"
 import { Prove } from "./Prove"
 import { Card, ErrorBox } from "./ui"
 import { useFlow } from "./useFlow"
+import { ThemeToggle } from "./ThemeToggle"
 import { Waves } from "./Waves"
 
 const STEPS = ["Connect", "Mock KYC", "Prove", "Invest", "Done"]
@@ -27,14 +28,17 @@ export default function FlowPage() {
 				<span className={s.brand}>
 					<IconShieldCheck size={22} stroke={1.75} /> Munis
 				</span>
-				<a
-					className={s.navLink}
-					href="https://github.com/OutstandingVick/munis"
-					target="_blank"
-					rel="noreferrer"
-				>
-					<IconBrandGithub size={16} stroke={1.75} /> Source
-				</a>
+				<div className={s.navActions}>
+					<ThemeToggle />
+					<a
+						className={s.navLink}
+						href="https://github.com/OutstandingVick/munis"
+						target="_blank"
+						rel="noreferrer"
+					>
+						<IconBrandGithub size={16} stroke={1.75} /> Source
+					</a>
+				</div>
 			</nav>
 			<header className={s.hero}>
 				<Waves />
