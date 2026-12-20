@@ -38,3 +38,13 @@
 	--bad-line: #efc5c3;
 	--wave: #c9c9c4;
 }
+:root[data-theme="dark"] {
+	--bg: #0e0e10;
+	--surface: #17171a;
+	--ink: #f2f2ef;
+	--ink-2: #c4c4c8;
+	--ink-3: #8b8b92;
+	--line: #2a2a2f;
+	--line-2: #3a3a40;
+	--on-ink: #0e0e10;
+}
