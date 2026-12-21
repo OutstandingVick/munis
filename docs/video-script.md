@@ -1,6 +1,6 @@
 # Munis demo video script (2:00)
 
-Record the live site in a fresh browser profile at 1280×800, zoom 110%. Have stellar.expert open in a
+Record the live demo (/app) in a fresh browser profile at 1280×800, zoom 110%. Have stellar.expert open in a
 second tab. Do one dry run first so the proving keys are cached, then clear site data
 (so the recording shows the real first-visit download) or keep them cached (faster). Say which you did.
 
