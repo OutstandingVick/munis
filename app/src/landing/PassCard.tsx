@@ -1,4 +1,8 @@
-import { IconCircleCheck, IconEyeOff, IconFingerprint } from "@tabler/icons-react"
+import {
+	IconCircleCheck,
+	IconEyeOff,
+	IconFingerprint,
+} from "@tabler/icons-react"
 import s from "./Landing.module.css"
 
 /** What a Munis pass looks like on-chain: no name, country or birth year. */

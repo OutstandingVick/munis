@@ -14,8 +14,8 @@ export function Hero() {
 			</h1>
 			<p className={s.heroLede}>
 				Munis lets a wallet prove it passed KYC for a SEP-57 token without
-				putting who it is on-chain. The proof is made in the browser and
-				checked by a Soroban contract.
+				putting who it is on-chain. The proof is made in the browser and checked
+				by a Soroban contract.
 			</p>
 			<div className={s.ctaRow}>
 				<Link to={DEMO} className={s.pill}>

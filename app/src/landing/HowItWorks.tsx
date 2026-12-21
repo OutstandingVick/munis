@@ -26,7 +26,7 @@ const STEPS = [
 	{
 		icon: IconCoins,
 		title: "Hold the token",
-		body: "The SEP-57 token asks the registry \"eligible?\" on each transfer. Unverified wallets are refused.",
+		body: 'The SEP-57 token asks the registry "eligible?" on each transfer. Unverified wallets are refused.',
 	},
 ]
 

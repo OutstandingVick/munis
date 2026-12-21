@@ -10,8 +10,7 @@ export function Cta() {
 				See it work in <span className={s.serif}>two</span> minutes.
 			</h2>
 			<p className={s.sectionLede}>
-				No wallet needed: the demo makes a throwaway testnet wallet in your
-				tab.
+				No wallet needed: the demo makes a throwaway testnet wallet in your tab.
 			</p>
 			<div className={s.ctaRow}>
 				<Link to={DEMO} className={s.pill}>

@@ -1,21 +1,22 @@
-import { Nav } from "./Nav"
-import { Hero } from "./Hero"
-import { PassCard } from "./PassCard"
-import { Strip } from "./Strip"
-import { Problem } from "./Problem"
-import { HowItWorks } from "./HowItWorks"
-import { Compare } from "./Compare"
-import { Stats } from "./Stats"
 import { Attacks } from "./Attacks"
-import { UseCases } from "./UseCases"
 import { Builders } from "./Builders"
-import { Faq } from "./Faq"
+import { Compare } from "./Compare"
 import { Cta } from "./Cta"
+import { Faq } from "./Faq"
 import { Footer } from "./Footer"
+import { Hero } from "./Hero"
+import { HowItWorks } from "./HowItWorks"
 import s from "./Landing.module.css"
+import { Nav } from "./Nav"
+import { PassCard } from "./PassCard"
+import { Problem } from "./Problem"
+import { Stats } from "./Stats"
+import { Strip } from "./Strip"
+import { UseCases } from "./UseCases"
 
 export default function Landing() {
-	return <main className={s.page}>
+	return (
+		<main className={s.page}>
 			<Nav />
 			<Hero />
 			<PassCard />
@@ -31,4 +32,5 @@ export default function Landing() {
 			<Cta />
 			<Footer />
 		</main>
+	)
 }
