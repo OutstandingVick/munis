@@ -102,3 +102,17 @@
 	color: var(--ink-2);
 	margin-bottom: 22px;
 }
+.display {
+	font-size: clamp(44px, 8vw, 96px);
+	font-weight: 600;
+	letter-spacing: -0.045em;
+	line-height: 0.98;
+	margin: 0 auto 26px;
+	max-width: 12ch;
+}
+.serif {
+	font-family: var(--serif);
+	font-style: italic;
+	font-weight: 400;
+	letter-spacing: -0.02em;
+}
