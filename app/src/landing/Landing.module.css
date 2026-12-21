@@ -516,3 +516,14 @@
 		display: none;
 	}
 }
+@media (max-width: 900px) {
+	.grid3,
+	.cases,
+	.builders {
+		grid-template-columns: 1fr;
+	}
+	.steps,
+	.stats {
+		grid-template-columns: 1fr 1fr;
+	}
+}
