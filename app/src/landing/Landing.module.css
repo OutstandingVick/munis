@@ -363,3 +363,28 @@
 	padding: 4px 10px;
 	border-radius: var(--pill);
 }
+.cases {
+	display: grid;
+	grid-template-columns: repeat(3, 1fr);
+	gap: 40px;
+}
+.cases h3 {
+	font-size: 20px;
+	font-weight: 600;
+	margin: 18px 0 8px;
+}
+.cases p {
+	margin: 0;
+	color: var(--ink-2);
+	line-height: 1.55;
+}
+.caseIcon {
+	display: inline-flex;
+	align-items: center;
+	justify-content: center;
+	width: 48px;
+	height: 48px;
+	border-radius: 50%;
+	background: var(--accent);
+	color: var(--ink);
+}
