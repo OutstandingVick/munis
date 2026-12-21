@@ -9,6 +9,7 @@ import { Stats } from "./Stats"
 import { Attacks } from "./Attacks"
 import { UseCases } from "./UseCases"
 import { Builders } from "./Builders"
+import { Faq } from "./Faq"
 import s from "./Landing.module.css"
 
 export default function Landing() {
@@ -24,5 +25,6 @@ export default function Landing() {
 			<Attacks />
 			<UseCases />
 			<Builders />
+			<Faq />
 		</main>
 }
