@@ -40,6 +40,9 @@ body {
 		background-color 0.2s,
 		color 0.2s;
 }
+html {
+	scroll-behavior: smooth;
+}
 @media (prefers-reduced-motion: reduce) {
 	*,
 	*::before,
@@ -50,7 +53,4 @@ body {
 	html {
 		scroll-behavior: auto;
 	}
-}
-html {
-	scroll-behavior: smooth;
 }
