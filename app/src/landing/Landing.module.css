@@ -143,3 +143,22 @@
 	box-shadow: var(--shadow);
 	text-align: left;
 }
+.passHead {
+	display: flex;
+	justify-content: space-between;
+	align-items: center;
+	font-weight: 600;
+	margin-bottom: 14px;
+}
+.passHead span {
+	display: inline-flex;
+	align-items: center;
+	gap: 6px;
+}
+.passOk {
+	font-size: 12px;
+	color: var(--good);
+	background: var(--good-bg);
+	padding: 4px 10px;
+	border-radius: var(--pill);
+}
