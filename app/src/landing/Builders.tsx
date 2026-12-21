@@ -38,7 +38,7 @@ export function Builders() {
 						<li key={p}>{p}</li>
 					))}
 					<li>
-						<a href={REPO}>
+						<a href={`${REPO}/blob/main/docs/integration-notes.md`}>
 							Read the integration notes <IconArrowUpRight size={16} />
 						</a>
 					</li>
