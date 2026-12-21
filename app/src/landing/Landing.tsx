@@ -7,6 +7,7 @@ import { HowItWorks } from "./HowItWorks"
 import { Compare } from "./Compare"
 import { Stats } from "./Stats"
 import { Attacks } from "./Attacks"
+import { UseCases } from "./UseCases"
 import s from "./Landing.module.css"
 
 export default function Landing() {
@@ -20,5 +21,6 @@ export default function Landing() {
 			<Compare />
 			<Stats />
 			<Attacks />
+			<UseCases />
 		</main>
 }
