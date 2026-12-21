@@ -116,3 +116,16 @@
 	font-weight: 400;
 	letter-spacing: -0.02em;
 }
+.heroLede {
+	font-size: 19px;
+	line-height: 1.55;
+	color: var(--ink-2);
+	max-width: 600px;
+	margin: 0 auto 34px;
+}
+.ctaRow {
+	display: flex;
+	justify-content: center;
+	gap: 12px;
+	flex-wrap: wrap;
+}
