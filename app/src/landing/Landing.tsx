@@ -3,6 +3,7 @@ import { Hero } from "./Hero"
 import { PassCard } from "./PassCard"
 import { Strip } from "./Strip"
 import { Problem } from "./Problem"
+import { HowItWorks } from "./HowItWorks"
 import s from "./Landing.module.css"
 
 export default function Landing() {
@@ -12,5 +13,6 @@ export default function Landing() {
 			<PassCard />
 			<Strip />
 			<Problem />
+			<HowItWorks />
 		</main>
 }
