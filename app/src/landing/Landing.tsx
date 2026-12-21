@@ -4,6 +4,7 @@ import { PassCard } from "./PassCard"
 import { Strip } from "./Strip"
 import { Problem } from "./Problem"
 import { HowItWorks } from "./HowItWorks"
+import { Compare } from "./Compare"
 import s from "./Landing.module.css"
 
 export default function Landing() {
@@ -14,5 +15,6 @@ export default function Landing() {
 			<Strip />
 			<Problem />
 			<HowItWorks />
+			<Compare />
 		</main>
 }
