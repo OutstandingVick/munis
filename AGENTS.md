@@ -3,7 +3,7 @@
 How to install, build, test, deploy and verify Munis. Written for people and AI agents judging or
 changing the repo. Every command below was run from a fresh clone on 2026-12-19 (macOS, Node 24,
 stellar-cli 30.0.1, circom 2.2.3): all passed, including `npm run demo` and `npm run demo:local` on testnet.
-Live demo: https://munis-gilt.vercel.app
+Live: https://munis-gilt.vercel.app (landing), demo at https://munis-gilt.vercel.app/app
 
 ## Repo map
 
@@ -41,7 +41,7 @@ circom 2.2.3 only to rebuild the circuit.
 | `npm run lint --workspace app` / `--workspace issuer` | ESLint, zero warnings. `cargo fmt --check`, `cargo clippy -- -D warnings` for Rust. |
 | `npm run deploy` | Deploy registry, adapter, OZ token + compliance, pool to testnet; writes `deployments/testnet.json`. Creates and funds `munis-deployer` / `munis-issuer` keys in the stellar-cli keystore if missing. |
 | `npm run demo` | Headless end to end on testnet: two fresh wallets, Node proving, prints every tx hash. Needs the `munis-issuer` key of the deployment (run `npm run deploy` first in a fresh clone). |
-| `npm run demo:local` | App on :5173 + issuer on :8787 against testnet. Deploys your own stack first if you don't hold the issuer key. |
+| `npm run demo:local` | Landing on :5173 (demo at /app) + issuer on :8787 against testnet. Deploys your own stack first if you don't hold the issuer key. |
 | `npm run check:live` | OK/FAIL checks of the live site, issuer API and registry (RPC). `MUNIS_URL=` to point elsewhere. |
 | `./scripts/check-circuit.sh` | Committed r1cs hash, witness generator and verifying key match the circuit source (needs circom). |
 
