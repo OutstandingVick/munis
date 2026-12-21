@@ -34,7 +34,7 @@ the repo: anything not verifiable counts as not done.
 5. contracts/demo_pool: deposit box; the token checks both sides. Issuer approves the pool.
    contracts/munis_tests: end-to-end Rust tests against the real OZ wasm (fixtures: scripts/gen-test-fixtures.mjs).
    Contract crates must not depend on each other (duplicate exports in wasm); use #[contractclient].
-6. app/: React + Vite guided flow (app/src/flow), in-browser proving, runtime contract clients.
+6. app/: React + Vite. Landing at / (app/src/landing), guided demo at /app (app/src/flow, lazy-loaded), in-browser proving, runtime contract clients.
    issuer/: MOCK KYC issuer (Hono), served on Vercel via api/[...path].ts; Upstash store + lock in prod.
    `npm run demo` = headless e2e testnet run; `npm run demo:local` = app + issuer locally.
 
