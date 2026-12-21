@@ -83,7 +83,7 @@
 	text-align: center;
 	padding: 110px 0 90px;
 }
-.hero svg {
+.hero > svg {
 	position: absolute;
 	inset: 40px 0 auto;
 	width: 100%;
