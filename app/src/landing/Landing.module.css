@@ -211,3 +211,22 @@
 	align-items: center;
 	gap: 8px;
 }
+.section {
+	padding: 100px 0 20px;
+	scroll-margin-top: 80px;
+}
+.h2 {
+	font-size: clamp(32px, 5vw, 56px);
+	font-weight: 600;
+	letter-spacing: -0.035em;
+	line-height: 1.04;
+	margin: 0 0 18px;
+	max-width: 18ch;
+}
+.sectionLede {
+	font-size: 18px;
+	color: var(--ink-2);
+	max-width: 620px;
+	margin: 0 0 44px;
+	line-height: 1.55;
+}
