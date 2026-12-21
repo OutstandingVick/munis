@@ -279,3 +279,9 @@
 	color: var(--ink-2);
 	line-height: 1.55;
 }
+.stepNum {
+	font-family: var(--serif);
+	font-style: italic;
+	font-size: 28px;
+	color: var(--ink-3);
+}
