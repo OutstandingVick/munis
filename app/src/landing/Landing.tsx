@@ -8,6 +8,7 @@ import { Compare } from "./Compare"
 import { Stats } from "./Stats"
 import { Attacks } from "./Attacks"
 import { UseCases } from "./UseCases"
+import { Builders } from "./Builders"
 import s from "./Landing.module.css"
 
 export default function Landing() {
@@ -22,5 +23,6 @@ export default function Landing() {
 			<Stats />
 			<Attacks />
 			<UseCases />
+			<Builders />
 		</main>
 }
