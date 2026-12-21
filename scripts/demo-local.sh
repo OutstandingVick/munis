@@ -35,5 +35,5 @@ unset ISSUER_SECRET
 for _ in $(seq 1 30); do curl -sf localhost:8787/api/health >/dev/null && break; sleep 1; done
 curl -sf localhost:8787/api/health >/dev/null || { echo "issuer failed to start"; exit 1; }
 
-echo "==> Open http://localhost:5173 (issuer on :8787/api, MOCK KYC)"
+echo "==> Open http://localhost:5173 (landing; demo at /app; issuer on :8787/api, MOCK KYC)"
 npm start
