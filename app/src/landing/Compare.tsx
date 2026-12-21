@@ -7,7 +7,7 @@ const ROWS: [string, boolean, boolean][] = [
 	["Country readable by anyone", true, false],
 	["Wallets linkable to each other", true, false],
 	["Transfer checks enforced by the token", true, true],
-	["Proof reuse blocked", false, true],
+	["Personal data in contract storage", true, false],
 ]
 
 export function Compare() {
