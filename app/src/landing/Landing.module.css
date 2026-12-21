@@ -436,3 +436,29 @@
 	line-height: 1.65;
 	overflow-x: auto;
 }
+.faq {
+	border-top: 1px solid var(--ink);
+}
+.faq details {
+	border-bottom: 1px solid var(--line);
+}
+.faq summary {
+	list-style: none;
+	cursor: pointer;
+	display: flex;
+	justify-content: space-between;
+	align-items: center;
+	gap: 16px;
+	padding: 22px 0;
+	font-size: 19px;
+	font-weight: 500;
+}
+.faq summary::-webkit-details-marker {
+	display: none;
+}
+.faq p {
+	margin: 0 0 22px;
+	max-width: 680px;
+	color: var(--ink-2);
+	line-height: 1.6;
+}
