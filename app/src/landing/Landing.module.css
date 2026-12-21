@@ -511,3 +511,8 @@
 	text-decoration: none;
 	color: var(--ink-2);
 }
+@media (max-width: 960px) {
+	.navLinks {
+		display: none;
+	}
+}
