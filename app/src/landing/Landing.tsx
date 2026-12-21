@@ -5,6 +5,7 @@ import { Strip } from "./Strip"
 import { Problem } from "./Problem"
 import { HowItWorks } from "./HowItWorks"
 import { Compare } from "./Compare"
+import { Stats } from "./Stats"
 import s from "./Landing.module.css"
 
 export default function Landing() {
@@ -16,5 +17,6 @@ export default function Landing() {
 			<Problem />
 			<HowItWorks />
 			<Compare />
+			<Stats />
 		</main>
 }
