@@ -41,17 +41,33 @@ async function view(contractId, method, ...args) {
 
 console.log(`Munis live check: ${URL_}\n`);
 
-await check("app page", async () => {
+await check("landing page", async () => {
   const html = await (await get("/")).text();
   if (!html.includes('id="root"')) throw new Error("no app root in page");
+});
+
+await check("demo page /app", async () => {
+  const r = await get("/app");
+  if (!r.ok || !(await r.text()).includes('id="root"')) throw new Error(`status ${r.status}`);
 });
 
 await check("proving key (immutable cache)", async () => {
   const html = await (await get("/")).text();
   const js = html.match(/\/assets\/index-[^"]+\.js/)?.[0];
   if (!js) throw new Error("no app bundle in page");
-  const bundle = await (await get(js)).text();
-  const zkey = bundle.match(/\/assets\/eligibility-[\w-]+\.zkey/)?.[0];
+  // The prover is a lazy chunk: follow chunk imports from the entry until the zkey shows up.
+  const seen = new Set([js]);
+  const queue = [js];
+  let zkey;
+  while (queue.length && !zkey && seen.size < 40) {
+    const src = await (await get(queue.shift())).text();
+    zkey = src.match(/\/?assets\/eligibility-[\w-]+\.zkey/)?.[0];
+    for (const m of src.matchAll(/assets\/[\w-]+\.js/g)) {
+      const p = "/" + m[0];
+      if (!seen.has(p)) seen.add(p), queue.push(p);
+    }
+  }
+  if (zkey && !zkey.startsWith("/")) zkey = "/" + zkey;
   if (!zkey) throw new Error("no zkey URL in bundle");
   const r = await get(zkey);
   const cc = r.headers.get("cache-control") ?? "";
