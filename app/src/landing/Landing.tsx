@@ -11,6 +11,7 @@ import { UseCases } from "./UseCases"
 import { Builders } from "./Builders"
 import { Faq } from "./Faq"
 import { Cta } from "./Cta"
+import { Footer } from "./Footer"
 import s from "./Landing.module.css"
 
 export default function Landing() {
@@ -28,5 +29,6 @@ export default function Landing() {
 			<Builders />
 			<Faq />
 			<Cta />
+			<Footer />
 		</main>
 }
