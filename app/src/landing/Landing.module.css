@@ -462,3 +462,10 @@
 	color: var(--ink-2);
 	line-height: 1.6;
 }
+.faq summary svg {
+	flex: none;
+	transition: transform 0.2s;
+}
+.faq details[open] summary svg {
+	transform: rotate(45deg);
+}
