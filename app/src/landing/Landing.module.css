@@ -4,3 +4,17 @@
 	padding: 24px 24px 0;
 	color: var(--ink);
 }
+.nav {
+	position: sticky;
+	top: 12px;
+	z-index: 10;
+	display: flex;
+	align-items: center;
+	justify-content: space-between;
+	gap: 16px;
+	padding: 10px 12px 10px 20px;
+	border: 1px solid var(--line);
+	border-radius: var(--pill);
+	background: color-mix(in srgb, var(--surface) 82%, transparent);
+	backdrop-filter: blur(12px);
+}
