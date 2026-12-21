@@ -40,3 +40,17 @@ body {
 		background-color 0.2s,
 		color 0.2s;
 }
+@media (prefers-reduced-motion: reduce) {
+	*,
+	*::before,
+	*::after {
+		transition: none !important;
+		animation: none !important;
+	}
+	html {
+		scroll-behavior: auto;
+	}
+}
+html {
+	scroll-behavior: smooth;
+}
