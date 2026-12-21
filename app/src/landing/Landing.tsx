@@ -2,6 +2,7 @@ import { Nav } from "./Nav"
 import { Hero } from "./Hero"
 import { PassCard } from "./PassCard"
 import { Strip } from "./Strip"
+import { Problem } from "./Problem"
 import s from "./Landing.module.css"
 
 export default function Landing() {
@@ -10,5 +11,6 @@ export default function Landing() {
 			<Hero />
 			<PassCard />
 			<Strip />
+			<Problem />
 		</main>
 }
