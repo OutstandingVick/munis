@@ -469,3 +469,18 @@
 .faq details[open] summary svg {
 	transform: rotate(45deg);
 }
+.cta {
+	margin-top: 110px;
+	padding: 80px 32px;
+	border-radius: 40px;
+	background: var(--accent);
+	text-align: center;
+}
+.cta .h2,
+.cta .sectionLede {
+	margin-left: auto;
+	margin-right: auto;
+}
+.cta .pillGhost {
+	background: var(--surface);
+}
