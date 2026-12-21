@@ -484,3 +484,30 @@
 .cta .pillGhost {
 	background: var(--surface);
 }
+.footer {
+	display: flex;
+	justify-content: space-between;
+	align-items: flex-start;
+	gap: 24px;
+	flex-wrap: wrap;
+	margin-top: 80px;
+	padding: 32px 0 48px;
+	border-top: 1px solid var(--line);
+	font-size: 14px;
+	color: var(--ink-3);
+}
+.footer p {
+	margin: 10px 0 0;
+}
+.footer nav {
+	display: flex;
+	gap: 24px;
+	flex-wrap: wrap;
+}
+.footer nav a {
+	display: inline-flex;
+	align-items: center;
+	gap: 6px;
+	text-decoration: none;
+	color: var(--ink-2);
+}
