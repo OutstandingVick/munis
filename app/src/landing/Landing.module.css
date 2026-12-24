@@ -763,3 +763,12 @@
 		font-size: 12px;
 	}
 }
+@media (max-width: 480px) {
+	.ctaRow {
+		flex-direction: column;
+	}
+	.ctaRow .pill {
+		justify-content: center;
+		width: 100%;
+	}
+}
