@@ -621,3 +621,18 @@
 		display: none;
 	}
 }
+/* Keep content clear of notches and the home indicator. */
+.page {
+	padding-left: max(24px, env(safe-area-inset-left));
+	padding-right: max(24px, env(safe-area-inset-right));
+	padding-bottom: env(safe-area-inset-bottom);
+}
+.nav {
+	top: max(12px, env(safe-area-inset-top));
+}
+@media (max-width: 600px) {
+	.page {
+		padding-left: max(16px, env(safe-area-inset-left));
+		padding-right: max(16px, env(safe-area-inset-right));
+	}
+}
