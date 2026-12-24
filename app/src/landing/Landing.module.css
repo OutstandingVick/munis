@@ -772,3 +772,26 @@
 		width: 100%;
 	}
 }
+/* Comfortable tap targets on touch and small screens. */
+@media (max-width: 960px), (pointer: coarse) {
+	.brand,
+	.pill,
+	.navLinks a,
+	.points a,
+	.footer nav a {
+		min-height: 44px;
+	}
+	.navLinks a,
+	.footer nav a {
+		display: inline-flex;
+		align-items: center;
+	}
+	.navActions .iconLink,
+	.navActions > button {
+		width: 44px;
+		height: 44px;
+	}
+	.footer nav {
+		gap: 0 24px;
+	}
+}
