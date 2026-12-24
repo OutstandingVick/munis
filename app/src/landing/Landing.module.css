@@ -677,3 +677,24 @@
 		justify-self: start;
 	}
 }
+@media (max-width: 600px) {
+	.steps li {
+		display: grid;
+		grid-template-columns: 40px 1fr;
+		gap: 6px 12px;
+		padding: 20px 0;
+	}
+	.steps li + li {
+		border-top: 1px solid var(--line);
+	}
+	.steps li > svg {
+		display: none;
+	}
+	.steps h3 {
+		margin: 0;
+		align-self: center;
+	}
+	.steps p {
+		grid-column: 2;
+	}
+}
