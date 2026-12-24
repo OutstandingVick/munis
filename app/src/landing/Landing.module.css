@@ -40,6 +40,9 @@
 .navLinks a:hover {
 	color: var(--ink);
 }
+.navActions > * {
+	flex: none;
+}
 .navActions {
 	display: flex;
 	align-items: center;
@@ -65,6 +68,7 @@
 	color: var(--on-ink);
 	font-size: 15px;
 	font-weight: 500;
+	white-space: nowrap;
 	text-decoration: none;
 	border: 1px solid var(--ink);
 	transition: transform 0.15s;
@@ -554,5 +558,22 @@
 	.cta {
 		padding: 56px 20px;
 		border-radius: 28px;
+	}
+}
+/* Phones: the footer and hero still link to the source. */
+@media (max-width: 480px) {
+	.nav {
+		gap: 8px;
+		padding: 8px 8px 8px 14px;
+	}
+	.navActions {
+		gap: 6px;
+	}
+	.navActions > a.iconLink {
+		display: none;
+	}
+	.navActions > .pill {
+		padding: 11px 14px;
+		font-size: 14px;
 	}
 }
