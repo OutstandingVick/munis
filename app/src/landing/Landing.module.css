@@ -698,3 +698,17 @@
 		grid-column: 2;
 	}
 }
+@media (max-width: 600px) {
+	.stats {
+		grid-template-columns: 1fr 1fr;
+		gap: 28px 16px;
+		margin-top: 64px;
+		padding: 28px 22px;
+		border-radius: 28px;
+	}
+}
+@media (max-width: 339px) {
+	.stats {
+		grid-template-columns: 1fr;
+	}
+}
