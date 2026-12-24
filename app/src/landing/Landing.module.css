@@ -750,3 +750,16 @@
 		border-radius: 18px;
 	}
 }
+/* Let the code scroll inside its box instead of widening the grid. */
+.builders > * {
+	min-width: 0;
+}
+@media (max-width: 600px) {
+	.code figcaption {
+		overflow-wrap: anywhere;
+	}
+	.code pre {
+		padding: 16px;
+		font-size: 12px;
+	}
+}
