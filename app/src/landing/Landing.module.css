@@ -1,5 +1,5 @@
 .page {
-	max-width: 1120px;
+	max-width: clamp(1120px, 70vw, 1600px);
 	margin: 0 auto;
 	padding: 24px 24px 0;
 	color: var(--ink);
