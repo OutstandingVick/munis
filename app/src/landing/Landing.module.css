@@ -733,3 +733,20 @@
 		padding-right: 8px;
 	}
 }
+.passHead {
+	flex-wrap: wrap;
+	gap: 8px;
+}
+.passFoot svg {
+	flex: none;
+}
+@media (max-width: 600px) {
+	.passWrap {
+		padding: 14px;
+		border-radius: 28px;
+	}
+	.pass {
+		padding: 18px;
+		border-radius: 18px;
+	}
+}
