@@ -653,3 +653,27 @@
 		max-width: none;
 	}
 }
+/* Tablets: one card per row, icon beside the text. */
+@media (min-width: 601px) and (max-width: 900px) {
+	.tile,
+	.cases article {
+		display: grid;
+		grid-template-columns: 48px 1fr;
+		column-gap: 20px;
+	}
+	.tile > :not(svg),
+	.cases article > :not(.caseIcon) {
+		grid-column: 2;
+	}
+	.tile h3,
+	.cases h3 {
+		margin-top: 0;
+	}
+	.tile > svg,
+	.caseIcon {
+		grid-row: 1 / span 3;
+	}
+	.blocked {
+		justify-self: start;
+	}
+}
