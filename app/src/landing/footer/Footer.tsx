@@ -3,6 +3,7 @@ import s from "./Footer.module.css"
 import { FooterColumn } from "./FooterColumn"
 import { IconLinks } from "./IconLinks"
 import { CONTRACTS, DEVELOPERS, PRODUCT } from "./links"
+import { Wordmark } from "./Wordmark"
 
 export function Footer() {
 	return (
@@ -17,6 +18,7 @@ export function Footer() {
 					<IconLinks />
 				</div>
 			</div>
+			<Wordmark />
 		</footer>
 	)
 }
