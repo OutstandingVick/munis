@@ -1,7 +1,8 @@
 .page {
 	max-width: clamp(1120px, 70vw, 1600px);
 	margin: 0 auto;
-	padding: 24px 24px 0;
+	padding: 24px max(24px, env(safe-area-inset-right))
+		env(safe-area-inset-bottom) max(24px, env(safe-area-inset-left));
 	color: var(--ink);
 }
 .nav {
@@ -524,7 +525,8 @@
 }
 @media (max-width: 600px) {
 	.page {
-		padding: 12px 16px 0;
+		padding: 12px max(16px, env(safe-area-inset-right))
+			env(safe-area-inset-bottom) max(16px, env(safe-area-inset-left));
 	}
 	.hero {
 		padding: 72px 0 56px;
@@ -613,19 +615,8 @@
 	}
 }
 /* Keep content clear of notches and the home indicator. */
-.page {
-	padding-left: max(24px, env(safe-area-inset-left));
-	padding-right: max(24px, env(safe-area-inset-right));
-	padding-bottom: env(safe-area-inset-bottom);
-}
 .nav {
 	top: max(12px, env(safe-area-inset-top));
-}
-@media (max-width: 600px) {
-	.page {
-		padding-left: max(16px, env(safe-area-inset-left));
-		padding-right: max(16px, env(safe-area-inset-right));
-	}
 }
 /* Phones held sideways: give the height back to the content. */
 @media (max-height: 500px) and (orientation: landscape) {
