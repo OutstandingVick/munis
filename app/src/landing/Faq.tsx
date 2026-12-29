@@ -17,7 +17,15 @@ const QA = [
 	],
 	[
 		"Can a pass be revoked?",
-		"Yes. The issuer can revoke a wallet's pass; its nullifier stays used, so the same credential can't prove again. Passes also expire.",
+		"Yes. The issuer can revoke a wallet's pass; its nullifier stays used, so the same credential can't prove again.",
+	],
+	[
+		"What happens when a pass expires?",
+		"Transfers stop until the holder renews. The same wallet can extend its pass with a fresh proof, up to the credential's own expiry, with no new KYC.",
+	],
+	[
+		"Does Munis hide balances?",
+		"No. Amounts and wallet addresses stay public, as on any Stellar token. Munis hides who is behind the wallet.",
 	],
 	[
 		"Is it on mainnet?",

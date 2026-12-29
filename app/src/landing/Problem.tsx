@@ -16,7 +16,7 @@ const PAINS = [
 	{
 		icon: IconUserX,
 		title: "Investors stay away",
-		body: "Funds and treasuries will not hold tokenized assets if doing so publishes who they are and what they own.",
+		body: "Funds and treasuries will not hold tokenized assets if doing so ties what they own to who they are.",
 	},
 ]
 

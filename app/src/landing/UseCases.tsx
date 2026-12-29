@@ -15,7 +15,7 @@ const CASES = [
 	{
 		icon: IconBuildingStore,
 		who: "Fund desks & treasuries",
-		body: "Hold tokenized assets from several wallets without linking them, or telling the market who you are.",
+		body: "Hold tokenized assets without telling the market who you are. Give each wallet its own credential and nothing on-chain ties them to one identity.",
 	},
 	{
 		icon: IconWallet,
