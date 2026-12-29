@@ -311,7 +311,7 @@
 	align-items: center;
 }
 .tableUs {
-	background: var(--accent);
+	background: color-mix(in srgb, var(--brand-purple) 18%, transparent);
 	color: var(--ink);
 	margin: -16px 0;
 	padding: 16px 0;
