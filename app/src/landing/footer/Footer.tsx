@@ -1,6 +1,7 @@
 import { CloneBox } from "./CloneBox"
 import s from "./Footer.module.css"
 import { FooterColumn } from "./FooterColumn"
+import { IconLinks } from "./IconLinks"
 import { CONTRACTS, DEVELOPERS, PRODUCT } from "./links"
 
 export function Footer() {
@@ -13,6 +14,7 @@ export function Footer() {
 				<div className={s.column}>
 					<h2 className={s.title}>Clone the repo to run it yourself</h2>
 					<CloneBox />
+					<IconLinks />
 				</div>
 			</div>
 		</footer>
