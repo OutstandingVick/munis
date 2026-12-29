@@ -142,3 +142,21 @@
 .status[data-status="down"]::before {
 	background: var(--brand-orange);
 }
+.bottom,
+.legal {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 12px 40px;
+}
+.bottom {
+	justify-content: space-between;
+	color: var(--ink-3);
+	font-family: var(--mono);
+	font-size: 13px;
+}
+.legal a {
+	text-decoration: none;
+}
+.legal a:hover {
+	color: var(--ink);
+}
