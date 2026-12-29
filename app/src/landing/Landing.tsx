@@ -1,4 +1,3 @@
-import { Attacks } from "./Attacks"
 import { Builders } from "./Builders"
 import { Compare } from "./Compare"
 import { Cta } from "./Cta"
@@ -25,7 +24,6 @@ export default function Landing() {
 			<HowItWorks />
 			<Compare />
 			<Stats />
-			<Attacks />
 			<UseCases />
 			<Builders />
 			<Faq />
