@@ -93,6 +93,27 @@ await check("issuer rejects bad input", async () => {
   if (r.status !== 400) throw new Error(`expected 400, got ${r.status}`);
 });
 
+await check("issuer /api/path is routed (used to renew)", async () => {
+  const r = await fetch(URL_ + "/api/path?leaf=5");
+  const body = await r.json().catch(() => ({}));
+  if (r.status !== 404 || body.error !== "LeafNotFound") throw new Error(`status ${r.status}, ${JSON.stringify(body)}`);
+});
+
+await check("demo bundle uses this deployment's registry", async () => {
+  const html = await (await get("/")).text();
+  const queue = [html.match(/\/assets\/index-[^"]+\.js/)?.[0]];
+  const seen = new Set(queue);
+  while (queue.length && queue[0] && seen.size < 40) {
+    const src = await (await get(queue.shift())).text();
+    if (src.includes(cfg.contracts.registry)) return;
+    for (const m of src.matchAll(/assets\/[\w-]+\.js/g)) {
+      const p = "/" + m[0];
+      if (!seen.has(p)) seen.add(p), queue.push(p);
+    }
+  }
+  throw new Error("the live site is serving another deployment");
+});
+
 await check("registry: policy registered and active", async () => {
   const p = await view(cfg.contracts.registry, "policy", nativeToScVal(BigInt(cfg.policyId), { type: "u256" }));
   if (!p?.active) throw new Error(`policy: ${JSON.stringify(p, (_, v) => (typeof v === "bigint" ? String(v) : v))}`);
