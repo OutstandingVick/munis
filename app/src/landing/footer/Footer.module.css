@@ -38,3 +38,18 @@
 	grid-template-columns: repeat(4, 1fr);
 	gap: 32px;
 }
+.clone {
+	display: grid;
+	gap: 14px;
+}
+.command {
+	overflow-x: auto;
+	padding: 13px 16px;
+	border: 1px solid var(--line-2);
+	border-radius: var(--r-md);
+	background: none;
+	color: var(--ink);
+	font-size: 13px;
+	white-space: nowrap;
+	scrollbar-width: none;
+}
