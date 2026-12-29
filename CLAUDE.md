@@ -28,7 +28,8 @@ the repo: anything not verifiable counts as not done.
 2. contracts/munis_shared: Poseidon, walletHash, groth16::verify (shared code, rlib).
    contracts/munis_verifier: standalone Groth16 verifier (Phase 0/1).
 3. contracts/munis_registry: issuers, root history (10), policies, nullifiers, passes. prove() checks
-   auth, walletHash, policy, root, expiry, nullifier, then Groth16 inline. Public inputs must be < r.
+   auth, walletHash, policy, root, expiry, nullifier (reusable only by the same wallet to extend its
+   live or expired pass), then Groth16 inline. Public inputs must be < r.
 4. contracts/munis_identity_verifier: the OZ token's identity verifier, one per (token, policy).
    OZ token + compliance are the unmodified wasm in contracts/vendor/oz (scripts/vendor-oz.sh).
 5. contracts/demo_pool: deposit box; the token checks both sides. Issuer approves the pool.

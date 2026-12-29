@@ -35,7 +35,7 @@ pub enum Error {
     UnknownRoot = 4,
     /// expiry is not in the future.
     Expired = 5,
-    /// The nullifier was already used.
+    /// The nullifier was already used, and this isn't the same wallet extending its live pass.
     NullifierUsed = 6,
     /// The Groth16 proof doesn't verify.
     InvalidProof = 7,
@@ -154,7 +154,7 @@ impl MunisRegistry {
     }
 
     /// Removes the issuer: its roots stop being accepted, so no new passes for its policies.
-    /// Existing passes stay valid until they expire or the admin/issuer revokes them.
+    /// Existing passes stay valid until they expire or the issuer revokes them.
     pub fn remove_issuer(env: Env, issuer: Address) -> Result<(), Error> {
         Self::admin(env.clone()).require_auth();
         let key = DataKey::Roots(issuer);
@@ -315,7 +315,11 @@ impl MunisRegistry {
 
     /// Verify an eligibility proof for `wallet` and store a pass for the policy.
     /// Checks, in order: wallet auth, walletHash, policy registered and active, issuer root
-    /// recent, expiry in the future, nullifier unused, proof valid.
+    /// recent, expiry in the future, nullifier unused (or a renewal), proof valid.
+    ///
+    /// Renewal: the wallet that holds the pass made with this nullifier may prove again with a
+    /// later expiry, before or after the old pass expires. The circuit caps the expiry at the
+    /// credential's own. A revoked pass is gone, so its credential can't renew.
     pub fn prove(
         env: Env,
         wallet: Address,
@@ -368,7 +372,11 @@ impl MunisRegistry {
         // 6. nullifier
         let nkey = DataKey::Nullifier(nullifier.clone());
         if env.storage().persistent().has(&nkey) {
-            return Err(Error::NullifierUsed);
+            let renews = Self::pass(env.clone(), wallet.clone(), policy_id.clone())
+                .is_some_and(|p| p.nullifier == nullifier && expiry > p.expiry);
+            if !renews {
+                return Err(Error::NullifierUsed);
+            }
         }
         // 7. proof
         let vk: VerificationKey = env
