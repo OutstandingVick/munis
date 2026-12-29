@@ -508,33 +508,6 @@
 .cta .pillGhost {
 	background: var(--surface);
 }
-.footer {
-	display: flex;
-	justify-content: space-between;
-	align-items: flex-start;
-	gap: 24px;
-	flex-wrap: wrap;
-	margin-top: 80px;
-	padding: 32px 0 24px;
-	border-top: 1px solid var(--line);
-	font-size: 14px;
-	color: var(--ink-3);
-}
-.footer p {
-	margin: 10px 0 0;
-}
-.footer nav {
-	display: flex;
-	gap: 24px;
-	flex-wrap: wrap;
-}
-.footer nav a {
-	display: inline-flex;
-	align-items: center;
-	gap: 6px;
-	text-decoration: none;
-	color: var(--ink-2);
-}
 @media (max-width: 960px) {
 	.navLinks {
 		display: none;
@@ -737,12 +710,10 @@
 	.brand,
 	.pill,
 	.navLinks a,
-	.points a,
-	.footer nav a {
+	.points a {
 		min-height: 44px;
 	}
-	.navLinks a,
-	.footer nav a {
+	.navLinks a {
 		display: inline-flex;
 		align-items: center;
 	}
@@ -750,9 +721,6 @@
 	.navActions > button {
 		width: 44px;
 		height: 44px;
-	}
-	.footer nav {
-		gap: 0 24px;
 	}
 }
 .field {
