@@ -2,9 +2,12 @@
 .shell {
 	overflow-x: clip;
 }
-/* Side and bottom padding keep clear of notches and the home indicator. */
+/* Side and bottom padding keep clear of notches and the home indicator.
+   The space left beside the content is 45% of what --base alone would leave;
+   48px is the side padding. */
 .page {
-	max-width: clamp(1120px, 70vw, 1600px);
+	--base: clamp(1120px, 70vw, 1600px);
+	max-width: calc(100vw + 48px - 0.45 * (100vw + 48px - var(--base)));
 	margin: 0 auto;
 	padding: 24px max(24px, env(safe-area-inset-right))
 		env(safe-area-inset-bottom) max(24px, env(safe-area-inset-left));
@@ -144,7 +147,8 @@
 	padding: 28px;
 	border-radius: var(--r-lg);
 	background: var(--panel);
-	max-width: 560px;
+	max-width: 760px;
+	justify-self: end;
 	width: 100%;
 	border: 1px solid var(--line-2);
 }
@@ -517,6 +521,9 @@
 	.hero {
 		grid-template-columns: 1fr;
 		min-height: 0;
+	}
+	.passWrap {
+		max-width: none;
 	}
 }
 @media (max-width: 900px) {
