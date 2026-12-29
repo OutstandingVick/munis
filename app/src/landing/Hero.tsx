@@ -1,13 +1,13 @@
 import { IconArrowRight, IconBook } from "@tabler/icons-react"
 import { Link } from "react-router-dom"
-import { Waves } from "../flow/Waves"
+import { HashField } from "../HashField"
 import { DEMO, REPO } from "./content"
 import s from "./Landing.module.css"
 
 export function Hero() {
 	return (
 		<header className={s.hero}>
-			<Waves />
+			<HashField className={s.field} />
 			<div className={s.eyebrow}>Zero-knowledge compliance for Stellar</div>
 			<h1 className={s.display}>
 				Regulated tokens, <span className={s.serif}>private</span> investors.

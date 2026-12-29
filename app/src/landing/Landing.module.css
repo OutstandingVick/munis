@@ -1,3 +1,7 @@
+/* Clips the full-width hero background without breaking the sticky nav. */
+.shell {
+	overflow-x: clip;
+}
 /* Side and bottom padding keep clear of notches and the home indicator. */
 .page {
 	max-width: clamp(1120px, 70vw, 1600px);
@@ -84,7 +88,7 @@
 	transform: translateY(-1px);
 }
 .pillGhost {
-	background: transparent;
+	background: var(--bg);
 	color: var(--ink);
 	border-color: var(--line-2);
 }
@@ -93,14 +97,6 @@
 	isolation: isolate;
 	text-align: center;
 	padding: 110px 0 90px;
-}
-.hero > svg {
-	position: absolute;
-	inset: 40px 0 auto;
-	width: 100%;
-	height: 80%;
-	z-index: -1;
-	opacity: 0.7;
 }
 .eyebrow {
 	display: inline-flex;
@@ -770,5 +766,23 @@
 	}
 	.footer nav {
 		gap: 0 24px;
+	}
+}
+.field {
+	position: absolute;
+	top: -120px;
+	bottom: 0;
+	left: calc(50% - 50vw);
+	width: 100vw;
+	height: calc(100% + 120px);
+	z-index: -1;
+	font-family: var(--mono);
+	pointer-events: none;
+	mask-image: linear-gradient(#000 70%, transparent);
+}
+/* The digits sit behind the copy here, so keep them quiet. */
+@media (max-width: 960px) {
+	.field {
+		opacity: 0.4;
 	}
 }

@@ -15,20 +15,22 @@ import { UseCases } from "./UseCases"
 
 export default function Landing() {
 	return (
-		<main className={s.page}>
-			<Nav />
-			<Hero />
-			<PassCard />
-			<Strip />
-			<Problem />
-			<HowItWorks />
-			<Compare />
-			<Stats />
-			<UseCases />
-			<Builders />
-			<Faq />
-			<Cta />
-			<Footer />
+		<main className={s.shell}>
+			<div className={s.page}>
+				<Nav />
+				<Hero />
+				<PassCard />
+				<Strip />
+				<Problem />
+				<HowItWorks />
+				<Compare />
+				<Stats />
+				<UseCases />
+				<Builders />
+				<Faq />
+				<Cta />
+				<Footer />
+			</div>
 		</main>
 	)
 }
