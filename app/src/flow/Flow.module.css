@@ -1,7 +1,10 @@
+/* Same width as the landing page (landing/Landing.module.css), so both line up. */
 .page {
-	max-width: 880px;
+	--base: clamp(1120px, 70vw, 1600px);
+	max-width: calc(100vw + 48px - 0.45 * (100vw + 48px - var(--base)));
 	margin: 0 auto;
-	padding: 32px 20px 80px;
+	padding: 32px max(24px, env(safe-area-inset-right)) 80px
+		max(24px, env(safe-area-inset-left));
 	color: var(--ink);
 	line-height: 1.55;
 }
