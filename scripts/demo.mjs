@@ -8,6 +8,7 @@
 //  3. A proves eligibility in Node (Groth16) and submits the proof: munis_registry.prove.
 //  4. The issuer (token manager) mints MTB to A; A deposits into the pool.
 //  5. B has no pass: minting MTB to B and A sending MTB to B are both rejected by the token.
+//  6. A renews: same credential and wallet, later expiry. Replaying the first proof is rejected.
 import { execFileSync, spawnSync } from "node:child_process";
 import { readFileSync } from "node:fs";
 import { randomBytes } from "node:crypto";
@@ -96,7 +97,13 @@ console.log("\n5. B has no pass: the token itself rejects it");
 invoke(ISSUER_KEY, token, "mint", { to: B, amount: "1000", operator: cfg.issuer }, "token.mint(B, 1000)", { expectFail: true });
 invoke("munis-demo-a", token, "transfer", { from: A, to: B, amount: "100" }, "token.transfer(A → B, 100)", { expectFail: true });
 
+console.log("\n6. A extends the pass with the same credential");
+const renewal = await prove({ ...input, expiry: String(now + 60 * 86400) });
+const proveArgs = (p) => ({ wallet: A, policy_id: cfg.policyId, proof: toProof(p.proof), public_inputs: toInputs(p.publicSignals) });
+invoke("munis-demo-a", registry, "prove", proveArgs(renewal), "registry.prove(A), renewal");
+invoke("munis-demo-a", registry, "prove", proveArgs({ proof, publicSignals }), "replay A's first proof", { expectFail: true });
+
 console.log("\nSummary");
 for (const r of results) console.log(`  ${r.ok ? "✔" : "✘"} ${r.label}${r.hash ? ` ${r.hash}` : ""}${r.error ? ` ${r.error}` : ""}`);
-console.log("\nError(Contract, #1) from the token = munis_identity_verifier NotEligible.");
+console.log("\nError(Contract, #1) from the token = munis_identity_verifier NotEligible; #6 from the registry = NullifierUsed.");
 await globalThis.curve_bn128?.terminate();
