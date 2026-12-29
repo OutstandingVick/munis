@@ -10,3 +10,11 @@
 	padding-top: 34px;
 	border-top: 2px solid var(--line);
 }
+.title {
+	margin: 0 0 24px;
+	color: var(--heading-accent);
+	font-size: 22px;
+	font-weight: 400;
+	letter-spacing: -0.03em;
+	line-height: 1.15;
+}
