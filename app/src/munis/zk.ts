@@ -27,6 +27,7 @@ export type IssuedCredential = {
 		credentialExpiry: number
 	}
 	leafIndex: number
+	leaf: string
 	issuerRoot: string
 	pathElements: string[]
 	pathIndices: number[]

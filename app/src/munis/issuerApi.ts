@@ -48,5 +48,11 @@ export const requestCredential = (
 		secretHash: String(secretHash),
 	})
 
+/** A current root and path for a leaf the issuer already approved (needed to renew). */
+export const refreshPath = (leaf: string) =>
+	call<Pick<IssuedCredential, "issuerRoot" | "pathElements" | "pathIndices">>(
+		`/path/${leaf}`,
+	)
+
 export const requestTbills = (wallet: string) =>
 	call<{ amount: string; tx: string }>("/faucet", { wallet })

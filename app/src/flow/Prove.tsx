@@ -1,8 +1,13 @@
-import { IconCircleCheck, IconFingerprint } from "@tabler/icons-react"
+import {
+	IconCircleCheck,
+	IconFingerprint,
+	IconRefresh,
+} from "@tabler/icons-react"
 import { useState } from "react"
 import { deployment } from "../munis/config"
 import * as contracts from "../munis/contracts"
 import { MunisError } from "../munis/errors"
+import { refreshPath } from "../munis/issuerApi"
 import { makeProof } from "../munis/zk"
 import { type Progress } from "../zk/prover"
 import s from "./Flow.module.css"
@@ -26,6 +31,7 @@ export function Prove({ flow }: { flow: Flow }) {
 					and checked on-chain by the Munis registry.
 				</p>
 				<TxLink hash={state.proveTx} label="registry.prove" />
+				<Renew flow={flow} />
 			</>
 		)
 	}
@@ -101,6 +107,50 @@ export function Prove({ flow }: { flow: Flow }) {
 				<IconFingerprint size={18} stroke={1.75} />
 				{state.proved ? "Submit proof again" : "Prove eligibility"}
 			</button>
+		</>
+	)
+}
+
+/** Extends the pass by 30 days with the same credential: no new KYC, a new proof. */
+function Renew({ flow }: { flow: Flow }) {
+	const { state, update, run, busy } = flow
+	const renew = () =>
+		run("Renewing the pass…", async () => {
+			const { signer, secret, issued, policy, proved } = state
+			if (!signer || !secret || !issued || !policy || !proved) return
+			const path = await refreshPath(issued.leaf)
+			const next = await makeProof({
+				secret,
+				issued: { ...issued, ...path },
+				policy,
+				wallet: signer.address,
+				expiry: Math.min(
+					Number(proved.publicSignals[3]) + 30 * DAY,
+					issued.credential.credentialExpiry,
+				),
+			})
+			const { hash } = await contracts.prove(
+				signer,
+				next.proof,
+				next.publicSignals,
+			)
+			update({ proved: next, renewTx: hash })
+		})
+
+	return (
+		<>
+			<p className={s.muted}>
+				Passes last 30 days. The same wallet can extend its pass with a fresh
+				proof, without going back to the issuer for KYC.
+			</p>
+			<div className={s.row}>
+				<button className={s.preset} disabled={!!busy} onClick={renew}>
+					<IconRefresh size={16} stroke={1.75} /> Renew for 30 more days
+				</button>
+			</div>
+			{state.renewTx && (
+				<TxLink hash={state.renewTx} label="registry.prove (renewal)" />
+			)}
 		</>
 	)
 }

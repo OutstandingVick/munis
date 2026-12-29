@@ -23,7 +23,8 @@ const REGISTRY: Record<number, Named> = {
 	5: { name: "Expired", message: "The requested pass expiry is in the past." },
 	6: {
 		name: "NullifierUsed",
-		message: "This credential already has a pass for this policy.",
+		message:
+			"This credential already made a pass, and this proof doesn't extend it.",
 	},
 	7: {
 		name: "InvalidProof",

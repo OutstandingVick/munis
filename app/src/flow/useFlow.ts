@@ -18,6 +18,7 @@ export type FlowState = {
 	issued?: IssuedCredential
 	proved?: Proved
 	proveTx?: string
+	renewTx?: string
 	faucetTx?: string
 	depositTx?: string
 }

@@ -16,7 +16,7 @@ export function ChainView({ flow }: { flow: Flow }) {
 			void contracts
 				.getPass(state.signer.address)
 				.then((p) => setPass(p as Pass | undefined))
-	}, [state.signer, state.proveTx])
+	}, [state.signer, state.proveTx, state.renewTx])
 
 	const L = ({ id, children }: { id: string; children: string }) => (
 		<a href={contractLink(id)} target="_blank" rel="noreferrer">
@@ -68,7 +68,10 @@ export function ChainView({ flow }: { flow: Flow }) {
 						</li>
 						<li>
 							No birth year, country or tier.{" "}
-							<TxLink hash={state.proveTx} label="the prove tx" />
+							<TxLink
+								hash={state.renewTx ?? state.proveTx}
+								label="the prove tx"
+							/>
 						</li>
 					</ul>
 				) : (
