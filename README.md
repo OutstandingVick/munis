@@ -13,10 +13,9 @@ who it is on-chain.
 ## The problem
 
 SEP-57 (T-REX) tokens check every holder against an on-chain identity registry. That registry
-links each verified wallet to an identity contract and a country code that anyone can read, so
-every holder's wallets, positions and jurisdiction are public, and every wallet they use links back to
-the same identity. Institutions won't hold tokenized T-bills or funds from wallets that publish
-their book and their clients to competitors.
+links each verified wallet to an identity contract and a country code that anyone can read. Every
+wallet a holder uses links back to the same identity, so their wallets, positions and jurisdiction can
+be joined up. A fund that holds tokenized T-bills this way shows its book to competitors.
 
 ## What Munis does
 
@@ -41,6 +40,16 @@ the institutional desks and DeFi pools they want as holders.
 exactly which wallets are verified, and the OZ registry adds each holder's identity contract and country.
 Munis enforces the same rules while the chain only learns "this wallet passed this policy until this date".
 
+**Why Stellar, why now?** Tokenized real-world assets on Stellar grew about 360% in 2026 to roughly
+[$4.0B by late August](https://cointelegraph.com/news/stellar-tokenized-rwa-market-nears-4b-after-fourfold-2026-growth),
+led by issuers such as Spiko, Franklin Templeton and Ondo. Very little of it reaches DeFi: Blend pools that accept RWAs held
+[just over $2M](https://crypto.news/stellars-3b-rwa-market-faces-a-2m-defi-gap/). That report puts the gap
+down mainly to round-the-clock pricing. We think public identity is a second barrier, for tokens that
+check who holds them. That is our thesis: we have no issuer or pilot yet.
+
+**What an issuer changes:** one constructor argument, or one `set_identity_verifier` call on a token
+that's already live. The token code, compliance contract and off-chain KYC stay as they are.
+
 ## Demo in 60 seconds
 
 ![What the chain sees: standard SEP-57 vs Munis](docs/assets/04-chain-sees.jpg)
@@ -50,9 +59,10 @@ On the [live demo](https://munis-gilt.vercel.app/app):
 1. **Use a demo wallet** (or connect Freighter on testnet) and fund it with Friendbot.
 2. **Get a credential** from the mock KYC issuer: pick "Eligible fund desk".
 3. **Prove eligibility**: the proof is made in your browser and checked on-chain by `munis_registry`.
-4. **Get demo T-bills** (MTB) and **deposit** 600 into the pool.
-5. **What the chain sees**: standard SEP-57 next to your Munis pass, with stellar.expert links.
-6. **Try to break it**: replay the proof, use it for another wallet, send MTB to an unverified wallet.
+4. **Renew** the pass for 30 more days: same credential, new proof, no new KYC.
+5. **Get demo T-bills** (MTB) and **deposit** 600 into the pool.
+6. **What the chain sees**: standard SEP-57 next to your Munis pass, with stellar.expert links.
+7. **Try to break it**: replay the proof, use it for another wallet, send MTB to an unverified wallet.
    Each one fails with a named contract error.
 
 | Proved and invested | Try to break it |
@@ -118,11 +128,11 @@ Every command is listed in [AGENTS.md](AGENTS.md). Browser proving benchmark: `/
 
 | Contract | ID |
 | --- | --- |
-| munis_registry | [`CB63IKWALMTCG7Z5POCKWGA5N76YVYQ4UTU3I6UCH7J243EAIGFOW5JD`](https://stellar.expert/explorer/testnet/contract/CB63IKWALMTCG7Z5POCKWGA5N76YVYQ4UTU3I6UCH7J243EAIGFOW5JD) |
-| munis_identity_verifier | [`CDDKOPRFYE6UUZFFI5N4QMZQDPNQVIHS5LS43ZL2NANC7XMGRDIA6XLA`](https://stellar.expert/explorer/testnet/contract/CDDKOPRFYE6UUZFFI5N4QMZQDPNQVIHS5LS43ZL2NANC7XMGRDIA6XLA) |
-| MTB token (OZ RWA) | [`CBX3RDF3AGHJFBM7I4CVC7S3R477QRZB2NWAZYFIDAQ5H2CZP7C3JBWV`](https://stellar.expert/explorer/testnet/contract/CBX3RDF3AGHJFBM7I4CVC7S3R477QRZB2NWAZYFIDAQ5H2CZP7C3JBWV) |
-| OZ compliance | [`CCW4ISRKVLPSERRADK3W2VFOVVYGWYQTPBWO4FO7YBWG3TNZSUY664IY`](https://stellar.expert/explorer/testnet/contract/CCW4ISRKVLPSERRADK3W2VFOVVYGWYQTPBWO4FO7YBWG3TNZSUY664IY) |
-| demo_pool | [`CDO4WO7OV3PRHP4DGTQBMAFJWIWSDQONLHV7HDZD6L5NJO2DFH2S3DMQ`](https://stellar.expert/explorer/testnet/contract/CDO4WO7OV3PRHP4DGTQBMAFJWIWSDQONLHV7HDZD6L5NJO2DFH2S3DMQ) |
+| munis_registry | [`CCE6OU4ULUUSBWSYWJPBCAJDOIH24EMAVCHMH2WLRO45EF46JKRCRYRO`](https://stellar.expert/explorer/testnet/contract/CCE6OU4ULUUSBWSYWJPBCAJDOIH24EMAVCHMH2WLRO45EF46JKRCRYRO) |
+| munis_identity_verifier | [`CCWINBCSC2MGDASIRHNNS6ZJXPSLENSMPI4DUIBTHMHJ5CE2V4KN3V7G`](https://stellar.expert/explorer/testnet/contract/CCWINBCSC2MGDASIRHNNS6ZJXPSLENSMPI4DUIBTHMHJ5CE2V4KN3V7G) |
+| MTB token (OZ RWA) | [`CCOVKZUE3LS7T7CAFET7FBOLIDC2BOCU4J72CA3GE2ZDRKLM6U7R7QGU`](https://stellar.expert/explorer/testnet/contract/CCOVKZUE3LS7T7CAFET7FBOLIDC2BOCU4J72CA3GE2ZDRKLM6U7R7QGU) |
+| OZ compliance | [`CDN5QCL677OM4O6DEA3YF4BWJEF4FBRUBUPD4JWCWQDYPO5CHYIHIIPD`](https://stellar.expert/explorer/testnet/contract/CDN5QCL677OM4O6DEA3YF4BWJEF4FBRUBUPD4JWCWQDYPO5CHYIHIIPD) |
+| demo_pool | [`CCQR2VLXLISJ472LJ2Y6DFAIWQRCW5QRFAOQ2YOUNSJ3AITJWAGVY5UG`](https://stellar.expert/explorer/testnet/contract/CCQR2VLXLISJ472LJ2Y6DFAIWQRCW5QRFAOQ2YOUNSJ3AITJWAGVY5UG) |
 
 The IDs are also in [deployments/testnet.json](deployments/testnet.json). The live-run tx hashes and every
 earlier deployment are in [docs/testnet.md](docs/testnet.md).
@@ -135,11 +145,14 @@ earlier deployment are in [docs/testnet.md](docs/testnet.md).
   `wallet.require_auth()` must pass. A proof seen on-chain is useless to another wallet (`WalletMismatch`).
 - **Canonical inputs.** The host reduces field elements mod r, so `x + r` would verify like `x`.
   `prove` rejects any public input ≥ r (`NonCanonicalInput`).
-- **Nullifiers.** `Poseidon(secret, policyId)`: one pass per credential per policy (`NullifierUsed`).
+- **Nullifiers.** `Poseidon(secret, policyId)`: one wallet per credential per policy (`NullifierUsed`).
   A nullifier's TTL outlives its pass by 30 days, and a test shows an archived nullifier still blocks
   reuse (`contracts/munis_tests/tests/archival.rs`).
+- **Renewal.** The wallet that holds a pass can extend it with the same credential and a later expiry, never
+  past the credential's own. Replays, other wallets and revoked holders are rejected
+  (`contracts/munis_tests/tests/renewal.rs`).
 - **Root history.** Proofs must use one of the issuer's last 10 roots: new credentials don't break proofs in flight.
-- **Revocation.** The issuer or admin can revoke a pass; its nullifier stays used.
+- **Revocation.** The issuer can revoke a pass; its nullifier stays used and it can't be renewed.
 - **Issuer key.** Held only in the hosting environment (`ISSUER_SECRET`), never logged or returned.
   The holder's secret never leaves the browser: the issuer only sees `Poseidon(secret)`.
 
@@ -159,11 +172,22 @@ earlier deployment are in [docs/testnet.md](docs/testnet.md).
 | | |
 | --- | --- |
 | `prove` on-chain | ~34M CPU instructions (8.5% of the 400M tx limit), ~438 KB memory |
-| `prove` fee | ~0.15 XLM |
+| `prove` fee | 0.04 to 0.17 XLM, measured on testnet on Dec 29 and Dec 19 |
 | Browser proving | ~0.5 s on a laptop, 10 MB of keys downloaded once and cached |
 | Circuit | 15,553 constraints |
 
 Details: [docs/costs.md](docs/costs.md).
+
+## What Munis does not hide
+
+- **Balances and transfers.** Amounts and wallet addresses are public, as with any Stellar token. Munis
+  hides who is behind the wallet, not what the wallet does.
+- **That a wallet passed a policy.** Anyone can see the pass, its policy and its expiry.
+- **Links between a holder's wallets, unless each has its own credential.** One credential makes a pass for one
+  wallet per policy, so using several wallets means asking the issuer for several credentials.
+- **Holders in a small crowd.** Root updates are public, so if few credentials are issued around the
+  same time, timing can narrow down who proved. The demo issuer's tree is small.
+- **Facts from the issuer.** The issuer did the KYC and knows them. It never sees the secret or the nullifier.
 
 ## Limits and next steps
 
