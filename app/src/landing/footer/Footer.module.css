@@ -5,3 +5,8 @@
 	padding: 0;
 	list-style: none;
 }
+.column {
+	min-width: 0;
+	padding-top: 34px;
+	border-top: 2px solid var(--line);
+}
