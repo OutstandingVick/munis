@@ -4,7 +4,9 @@ import {
 	IconIdBadge2,
 	IconShieldCheck,
 } from "@tabler/icons-react"
+import { useState } from "react"
 import s from "./Landing.module.css"
+import { LayerStack } from "./LayerStack"
 import { Section } from "./Section"
 
 const STEPS = [
@@ -30,7 +32,10 @@ const STEPS = [
 	},
 ]
 
+const ICONS = STEPS.map((step) => step.icon)
+
 export function HowItWorks() {
+	const [active, setActive] = useState(0)
 	return (
 		<Section
 			id="how"
@@ -42,16 +47,22 @@ export function HowItWorks() {
 				</>
 			}
 		>
-			<ol className={s.steps}>
-				{STEPS.map(({ icon: Icon, title, body }, i) => (
-					<li key={title}>
-						<span className={s.stepNum}>{String(i + 1).padStart(2, "0")}</span>
-						<Icon size={24} stroke={1.5} />
-						<h3>{title}</h3>
-						<p>{body}</p>
-					</li>
-				))}
-			</ol>
+			<div className={s.layers}>
+				<LayerStack icons={ICONS} active={active} />
+				<ol className={s.layerList}>
+					{STEPS.map(({ title, body }, i) => (
+						<li
+							key={title}
+							className={i === active ? s.layerOn : undefined}
+							onPointerEnter={() => setActive(i)}
+						>
+							<span className={s.layerTag}>Step {i + 1}</span>
+							<h3>{title}</h3>
+							<p>{body}</p>
+						</li>
+					))}
+				</ol>
+			</div>
 		</Section>
 	)
 }
