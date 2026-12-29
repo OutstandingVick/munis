@@ -14,6 +14,14 @@
 	--accent-from: #a78bfa;
 	--accent-to: #ff9a5c;
 	--accent: linear-gradient(120deg, var(--accent-from), var(--accent-to));
+	--panel-base: #ece6fb;
+	--weave: rgb(255 255 255 / 22%);
+	--panel:
+		repeating-linear-gradient(var(--weave) 0 1px, transparent 1px 3px),
+		repeating-linear-gradient(90deg, var(--weave) 0 1px, transparent 1px 4px),
+		radial-gradient(70% 90% at 0% 0%, var(--accent-from), transparent 75%),
+		radial-gradient(70% 90% at 100% 100%, var(--accent-to), transparent 75%),
+		var(--panel-base);
 }
 :root {
 	--good: #1d6b43;
@@ -55,6 +63,8 @@
 	--brand-orange: #ff8a4c;
 	--accent-from: #5b34c4;
 	--accent-to: #a8430f;
+	--panel-base: #0b0818;
+	--weave: rgb(0 0 0 / 28%);
 	--good: #6fd19a;
 	--good-bg: #14301f;
 	--bad: #ff8a85;

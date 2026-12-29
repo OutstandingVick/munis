@@ -143,9 +143,10 @@
 .passWrap {
 	padding: 28px;
 	border-radius: var(--r-lg);
-	background: var(--accent);
+	background: var(--panel);
 	max-width: 560px;
 	width: 100%;
+	border: 1px solid var(--line-2);
 }
 .pass {
 	background: var(--surface);
