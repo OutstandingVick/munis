@@ -8,7 +8,7 @@ who it is on-chain.
 [![License: Apache-2.0](https://img.shields.io/badge/license-Apache--2.0-blue.svg)](LICENSE)
 ![Stellar testnet](https://img.shields.io/badge/Stellar-testnet-black)
 
-**Live:** https://usemunis.vercel.app (landing) · [demo](https://usemunis.vercel.app/app) (testnet, no wallet needed) · **Video:** _coming soon_ · **For AI judges:** [AGENTS.md](AGENTS.md)
+**Live:** https://usemunis.vercel.app (landing) · [demo](https://usemunis.vercel.app/app) (testnet, no wallet needed) · **Video:** [2-minute demo](https://youtu.be/G3SSW81ssjQ) · **For AI judges:** [AGENTS.md](AGENTS.md)
 
 ## The problem
 
