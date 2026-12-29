@@ -21,7 +21,7 @@ export function Hero() {
 				</p>
 				<div className={s.ctaRow}>
 					<Link to={DEMO} className={s.pill}>
-						Try the live demo <IconArrowRight size={18} />
+						Open App <IconArrowRight size={18} />
 					</Link>
 					<a href={REPO} className={`${s.pill} ${s.pillGhost}`}>
 						<IconBook size={18} /> Read the code
