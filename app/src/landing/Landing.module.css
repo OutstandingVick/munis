@@ -396,6 +396,10 @@
 	gap: 40px;
 	align-items: start;
 }
+/* Let the code scroll inside its box instead of widening the grid. */
+.builders > * {
+	min-width: 0;
+}
 .points {
 	list-style: none;
 	padding: 0;
@@ -723,10 +727,6 @@
 		padding: 18px;
 		border-radius: 18px;
 	}
-}
-/* Let the code scroll inside its box instead of widening the grid. */
-.builders > * {
-	min-width: 0;
 }
 @media (max-width: 600px) {
 	.code figcaption {
