@@ -13,6 +13,6 @@ export function applyTheme(t: Theme, save = true) {
 	document.documentElement.dataset.theme = t
 	document
 		.querySelector('meta[name="theme-color"]')
-		?.setAttribute("content", t === "dark" ? "#0e0e10" : "#f4f4f2")
+		?.setAttribute("content", t === "dark" ? "#000000" : "#f4f4f2")
 	if (save) localStorage.setItem(KEY, t)
 }

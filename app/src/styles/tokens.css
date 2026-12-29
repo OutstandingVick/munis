@@ -41,14 +41,14 @@
 	--wave: #c9c9c4;
 }
 :root[data-theme="dark"] {
-	--bg: #0e0e10;
-	--surface: #17171a;
+	--bg: #000000;
+	--surface: #0b0b0f;
 	--ink: #f2f2ef;
-	--ink-2: #c4c4c8;
-	--ink-3: #8b8b92;
-	--line: #2a2a2f;
-	--line-2: #3a3a40;
-	--on-ink: #0e0e10;
+	--ink-2: #b6b6c0;
+	--ink-3: #8a8a95;
+	--line: #202027;
+	--line-2: #34343e;
+	--on-ink: #000000;
 }
 :root[data-theme="dark"] {
 	--brand-purple: #a78bfa;
