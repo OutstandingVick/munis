@@ -7,7 +7,6 @@ import { Hero } from "./Hero"
 import { HowItWorks } from "./HowItWorks"
 import s from "./Landing.module.css"
 import { Nav } from "./Nav"
-import { PassCard } from "./PassCard"
 import { Problem } from "./Problem"
 import { Stats } from "./Stats"
 import { Strip } from "./Strip"
@@ -19,7 +18,6 @@ export default function Landing() {
 			<div className={s.page}>
 				<Nav />
 				<Hero />
-				<PassCard />
 				<Strip />
 				<Problem />
 				<HowItWorks />
