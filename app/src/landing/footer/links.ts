@@ -1,3 +1,4 @@
+import { contractLink, deployment } from "../../munis/config"
 import { DEMO, REPO } from "../content"
 
 export type FooterLink = { label: string; href: string }
@@ -18,4 +19,16 @@ export const DEVELOPERS: FooterLink[] = [
 	{ label: "Costs and limits", href: file("docs/costs.md") },
 	{ label: "Guide for AI agents", href: file("AGENTS.md") },
 	{ label: "Build status", href: `${REPO}/actions` },
+]
+const { contracts } = deployment
+
+export const CONTRACTS: FooterLink[] = [
+	{ label: "Registry", href: contractLink(contracts.registry) },
+	{
+		label: "Identity verifier",
+		href: contractLink(contracts.identityVerifier),
+	},
+	{ label: "Compliance", href: contractLink(contracts.compliance) },
+	{ label: "MTB token", href: contractLink(contracts.token) },
+	{ label: "Demo pool", href: contractLink(contracts.pool) },
 ]
