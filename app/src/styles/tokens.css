@@ -1,4 +1,4 @@
-/* Design tokens: light grey canvas, black ink, lavender-to-peach accent. */
+/* Design tokens: light grey canvas, black ink, purple-to-orange accent. */
 :root {
 	--bg: #f4f4f2;
 	--surface: #ffffff;
@@ -9,9 +9,11 @@
 	--line-2: #d3d3cf;
 }
 :root {
-	--lavender: #cfc6f4;
-	--peach: #f9d3bd;
-	--accent: linear-gradient(120deg, var(--lavender), var(--peach));
+	--brand-purple: #7a4df0;
+	--brand-orange: #ff7a2f;
+	--accent-from: #a78bfa;
+	--accent-to: #ff9a5c;
+	--accent: linear-gradient(120deg, var(--accent-from), var(--accent-to));
 }
 :root {
 	--good: #1d6b43;
@@ -49,8 +51,10 @@
 	--on-ink: #0e0e10;
 }
 :root[data-theme="dark"] {
-	--lavender: #4b4280;
-	--peach: #7a4a37;
+	--brand-purple: #a78bfa;
+	--brand-orange: #ff8a4c;
+	--accent-from: #5b34c4;
+	--accent-to: #a8430f;
 	--good: #6fd19a;
 	--good-bg: #14301f;
 	--bad: #ff8a85;
