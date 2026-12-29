@@ -1,4 +1,4 @@
-import { DEMO } from "../content"
+import { DEMO, REPO } from "../content"
 
 export type FooterLink = { label: string; href: string }
 
@@ -8,4 +8,14 @@ export const PRODUCT: FooterLink[] = [
 	{ label: "Why Munis", href: "#why" },
 	{ label: "For builders", href: "#builders" },
 	{ label: "FAQ", href: "#faq" },
+]
+const file = (path: string) => `${REPO}/blob/main/${path}`
+
+export const DEVELOPERS: FooterLink[] = [
+	{ label: "Source code", href: REPO },
+	{ label: "Integration notes", href: file("docs/integration-notes.md") },
+	{ label: "Testnet record", href: file("docs/testnet.md") },
+	{ label: "Costs and limits", href: file("docs/costs.md") },
+	{ label: "Guide for AI agents", href: file("AGENTS.md") },
+	{ label: "Build status", href: `${REPO}/actions` },
 ]
