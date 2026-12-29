@@ -18,3 +18,14 @@
 	letter-spacing: -0.03em;
 	line-height: 1.15;
 }
+.links a {
+	display: inline-block;
+	color: var(--ink-3);
+	font-family: var(--mono);
+	font-size: 13px;
+	line-height: 1.7;
+	text-decoration: none;
+}
+.links a:hover {
+	color: var(--ink);
+}
