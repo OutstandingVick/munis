@@ -151,6 +151,8 @@
 }
 .passHead {
 	display: flex;
+	flex-wrap: wrap;
+	gap: 8px;
 	justify-content: space-between;
 	align-items: center;
 	font-weight: 600;
@@ -197,6 +199,9 @@
 	border-top: 1px solid var(--line);
 	font-size: 13px;
 	color: var(--ink-3);
+}
+.passFoot svg {
+	flex: none;
 }
 .strip {
 	list-style: none;
@@ -708,13 +713,6 @@
 	.tableRow > span:first-child {
 		padding-right: 8px;
 	}
-}
-.passHead {
-	flex-wrap: wrap;
-	gap: 8px;
-}
-.passFoot svg {
-	flex: none;
 }
 @media (max-width: 600px) {
 	.passWrap {
