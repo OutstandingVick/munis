@@ -32,7 +32,7 @@ registry's own work (walletHash Poseidon, storage writes).
 | Proving key size | 6.7 MB (`circuits/keys/eligibility.zkey`) |
 | On-chain verify, testnet simulation | 34,067,493 CPU instructions (8.5% of the limit), resource fee 17,535 stroops |
 
-Browser proving (Phase 3) will be slower than Node and must download the 6.7 MB zkey.
+Browser proving is measured below: it needs a one-time 10 MB download.
 
 ## Full `munis_registry.prove` (Phase 2)
 
@@ -112,3 +112,8 @@ The server-side proving fallback wasn't needed.
 | Issuer publish_root fee | 1,491,118 stroops |
 | Issuer /api/health, /api/policy | 0.57 s, 0.40 s |
 | Issuer /api/credential, /api/faucet | ~5 s (they wait for their testnet transaction) |
+
+## `prove` fee on the renewal deployment (2026-12-29, browser)
+
+First pass 370,683 stroops (0.037 XLM), renewal 292,782 (0.029 XLM). The Dec 19 production run paid
+1,688,906 (0.169 XLM) for a first pass. We haven't isolated the cause of the difference.

@@ -35,12 +35,12 @@ circom 2.2.3 only to rebuild the circuit.
 | --- | --- |
 | `npm ci` | Install all JS workspaces (app, issuer). |
 | `npm run build` | Build the app to `app/dist`. |
-| `cargo test --workspace` | Contract tests (registry flow 23, pool 3, archival 1, parity, verifier). |
+| `cargo test --workspace` | Contract tests (registry flow 23, renewal 7, pool 3, archival 1, parity 2, verifier 6). |
 | `npm run zk:test` | Hash parity vectors (JS vs circomlib) and 10 circuit tests. |
 | `npm test --workspace issuer` | Issuer tests, offline (fake chain, fake Upstash). |
 | `npm run lint --workspace app` / `--workspace issuer` | ESLint, zero warnings. `cargo fmt --check`, `cargo clippy -- -D warnings` for Rust. |
 | `npm run deploy` | Deploy registry, adapter, OZ token + compliance, pool to testnet; writes `deployments/testnet.json`. Creates and funds `munis-deployer` / `munis-issuer` keys in the stellar-cli keystore if missing. |
-| `npm run demo` | Headless end to end on testnet: two fresh wallets, Node proving, prints every tx hash. Needs the `munis-issuer` key of the deployment (run `npm run deploy` first in a fresh clone). |
+| `npm run demo` | Headless end to end on testnet: two fresh wallets, Node proving, a renewal and a rejected replay, prints every tx hash. Needs the `munis-issuer` key of the deployment (run `npm run deploy` first in a fresh clone). |
 | `npm run demo:local` | Landing on :5173 (demo at /app) + issuer on :8787 against testnet. Deploys your own stack first if you don't hold the issuer key. |
 | `npm run check:live` | OK/FAIL checks of the live site, issuer API and registry (RPC). `MUNIS_URL=` to point elsewhere. |
 | `./scripts/check-circuit.sh` | Committed r1cs hash, witness generator and verifying key match the circuit source (needs circom). |
@@ -69,7 +69,7 @@ Set in the Vercel project (production) or your shell (local). Never commit value
 ## Known limitations
 
 Mock KYC issuer (approves anything); testnet only; unaudited; single-contributor trusted setup;
-policies fixed to a year; wallet rotation needs a re-issued credential; OpenZeppelin pinned to a `main`
+policies fixed to a year; wallet rotation needs a re-issued credential; balances stay public; OpenZeppelin pinned to a `main`
 commit until a release supports soroban-sdk 30. See README "What's real vs. mocked".
 
 ## Rules for changes

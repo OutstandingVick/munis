@@ -60,8 +60,9 @@ before it records a pass. Public inputs are `[policyId, walletHash, nullifier, e
    to be re-registered with a new maxBirthYear each year (or keep several active).
 4. `expiry > ledger timestamp` (the circuit only checks expiry <= credentialExpiry).
    The pass's TTL should not outlive `expiry`.
-5. `nullifier` is unused for this policy; store it. One credential gets one pass per
-   policy, so a holder can't share one credential across many wallets.
+5. `nullifier` is unused for this policy; store it. One credential works for one wallet per
+   policy, so a holder can't share it across many wallets. The one exception is a renewal: the
+   wallet that holds the pass made with this nullifier may prove again with a later expiry.
 6. `munis_verifier.verify_proof(proof, inputs) == true`.
 
 Cost so far: verify is ~34M CPU instructions (8.5% of the per-tx limit), and walletHash is one
@@ -107,6 +108,6 @@ tests run against the real OZ token wasm to prove that's enough.
 
 ### Known limits
 
-- The used-nullifier entry is kept for the maximum TTL. That's most of the 0.28 XLM `prove` fee
-  (rent). If it's ever archived, reading it needs a restore, so it can't be silently treated as unused.
+- The used-nullifier entry is kept for the pass's lifetime plus 30 days. Rent for it and the pass is
+  most of the `prove` fee (0.04 to 0.17 XLM measured, see docs/costs.md). If it's ever archived, reading it needs a restore, so it can't be silently treated as unused.
 - `remove_issuer` stops new passes; existing passes stay valid until expiry or `revoke`.
