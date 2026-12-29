@@ -333,6 +333,12 @@
 	margin: -16px 0;
 	padding: 16px 0;
 }
+/* One unbroken column, whatever height the row wraps to. */
+.tableHead > span.tableUs:not(:first-child),
+.tableRow > span.tableUs:not(:first-child) {
+	align-self: stretch;
+	height: auto;
+}
 .stats {
 	display: grid;
 	grid-template-columns: repeat(4, 1fr);
@@ -700,12 +706,6 @@
 	.stats {
 		grid-template-columns: 1fr;
 	}
-}
-/* One unbroken column, whatever height the row wraps to. */
-.tableHead > span.tableUs:not(:first-child),
-.tableRow > span.tableUs:not(:first-child) {
-	align-self: stretch;
-	height: auto;
 }
 @media (max-width: 600px) {
 	.passWrap {
