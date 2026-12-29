@@ -99,7 +99,7 @@
 	overflow: visible;
 }
 .outline {
-	fill: none;
+	fill: color-mix(in srgb, var(--brand-purple) 5%, transparent);
 	stroke: var(--line-2);
 	stroke-width: 1.2;
 	vector-effect: non-scaling-stroke;
