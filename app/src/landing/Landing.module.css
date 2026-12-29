@@ -810,3 +810,35 @@
 .tile > svg {
 	color: var(--brand-purple);
 }
+.stack {
+	position: relative;
+	height: 530px;
+}
+.plate {
+	position: absolute;
+	left: 50%;
+	display: grid;
+	place-items: center;
+	width: 200px;
+	height: 200px;
+	margin-left: -100px;
+	border: 1px solid var(--line-2);
+	border-radius: 14px;
+	background: var(--surface);
+	color: var(--ink-3);
+	box-shadow: 8px 8px 0 -1px var(--line);
+	transform: rotateX(58deg) rotateZ(45deg);
+	transition:
+		transform 0.3s,
+		color 0.3s,
+		border-color 0.3s;
+}
+.plateOn {
+	border-color: var(--brand-purple);
+	background: var(--panel);
+	color: var(--ink);
+	box-shadow:
+		8px 8px 0 -1px var(--brand-purple),
+		0 0 60px color-mix(in srgb, var(--brand-purple) 45%, transparent);
+	transform: translateY(-12px) rotateX(58deg) rotateZ(45deg);
+}
