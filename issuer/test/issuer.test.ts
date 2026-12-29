@@ -140,7 +140,7 @@ void test("a holder can fetch a fresh path after newer credentials", async () =>
 		).json()) as { leaf: string; issuerRoot: string }
 	const first = await issue(21n)
 	const latest = await issue(22n)
-	const res = await app.request(`/api/path/${first.leaf}`)
+	const res = await app.request(`/api/path?leaf=${first.leaf}`)
 	assert.equal(res.status, 200)
 	const path = (await res.json()) as {
 		issuerRoot: string
@@ -149,8 +149,8 @@ void test("a holder can fetch a fresh path after newer credentials", async () =>
 	assert.notEqual(path.issuerRoot, first.issuerRoot)
 	assert.equal(path.issuerRoot, latest.issuerRoot)
 	assert.equal(path.pathElements.length, 16)
-	assert.equal((await app.request("/api/path/5")).status, 404)
-	assert.equal((await app.request("/api/path/nope")).status, 404)
+	assert.equal((await app.request("/api/path?leaf=5")).status, 404)
+	assert.equal((await app.request("/api/path?leaf=nope")).status, 404)
 })
 
 void test("bad input is rejected", async () => {
