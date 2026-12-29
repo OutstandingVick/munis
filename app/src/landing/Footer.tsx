@@ -1,5 +1,6 @@
-import { IconBrandGithub, IconShieldCheck } from "@tabler/icons-react"
+import { IconBrandGithub } from "@tabler/icons-react"
 import { Link } from "react-router-dom"
+import { LogoMark } from "../Logo"
 import { contractLink, deployment } from "../munis/config"
 import { DEMO, REPO } from "./content"
 import s from "./Landing.module.css"
@@ -9,7 +10,7 @@ export function Footer() {
 		<footer className={s.footer}>
 			<div>
 				<Link to="/" className={s.brand}>
-					<IconShieldCheck size={22} stroke={1.75} /> Munis
+					<LogoMark size={24} /> munis
 				</Link>
 				<p>Private eligibility for SEP-57 tokens. Testnet only.</p>
 			</div>
