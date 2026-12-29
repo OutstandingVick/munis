@@ -552,9 +552,17 @@
 	}
 	.tableHead,
 	.tableRow {
-		grid-template-columns: 1fr 72px 72px;
-		padding: 14px 16px;
+		grid-template-columns: 1fr 76px 72px;
+		padding: 14px 0 14px 16px;
 		font-size: 14px;
+	}
+	.tableHead {
+		font-size: 11px;
+		letter-spacing: 0;
+		text-align: center;
+	}
+	.tableRow > span:first-child {
+		padding-right: 8px;
 	}
 	.passBody {
 		grid-template-columns: 1fr;
@@ -698,21 +706,6 @@
 .tableRow > span.tableUs:not(:first-child) {
 	align-self: stretch;
 	height: auto;
-}
-@media (max-width: 600px) {
-	.tableHead,
-	.tableRow {
-		grid-template-columns: 1fr 76px 72px;
-		padding-right: 0;
-	}
-	.tableHead {
-		font-size: 11px;
-		letter-spacing: 0;
-		text-align: center;
-	}
-	.tableRow > span:first-child {
-		padding-right: 8px;
-	}
 }
 @media (max-width: 600px) {
 	.passWrap {
