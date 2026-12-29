@@ -494,8 +494,9 @@
 	margin-top: 110px;
 	padding: 80px 32px;
 	border-radius: var(--r-lg);
-	background: var(--accent);
+	background: var(--panel);
 	text-align: center;
+	border: 1px solid var(--line-2);
 }
 .cta .h2,
 .cta .sectionLede {
