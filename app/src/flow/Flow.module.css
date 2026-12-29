@@ -343,6 +343,9 @@
 	background: var(--accent);
 	border-color: transparent;
 }
+.compare > div:last-child .muted {
+	color: var(--ink);
+}
 .eyebrow {
 	display: inline-flex;
 	align-items: center;

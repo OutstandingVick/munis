@@ -493,6 +493,9 @@
 	margin-left: auto;
 	margin-right: auto;
 }
+.cta .sectionLede {
+	color: var(--ink);
+}
 .cta .pillGhost {
 	background: var(--surface);
 }
