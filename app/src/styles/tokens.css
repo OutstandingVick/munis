@@ -10,6 +10,7 @@
 }
 :root {
 	--brand-purple: #7a4df0;
+	--heading-accent: #5b2ee6;
 	--brand-orange: #ff7a2f;
 	--accent-from: #a78bfa;
 	--accent-to: #ff9a5c;
@@ -59,6 +60,7 @@
 }
 :root[data-theme="dark"] {
 	--brand-purple: #a78bfa;
+	--heading-accent: #b9a5ff;
 	--brand-orange: #ff8a4c;
 	--accent-from: #5b34c4;
 	--accent-to: #a8430f;
