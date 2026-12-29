@@ -255,11 +255,16 @@
 	gap: 16px;
 }
 .tile {
-	background: var(--surface);
+	background:
+		radial-gradient(
+			120% 90% at 0% 0%,
+			color-mix(in srgb, var(--brand-purple) 12%, transparent),
+			transparent 65%
+		),
+		var(--surface);
 	border: 1px solid var(--line);
 	border-radius: var(--r-lg);
 	padding: 28px;
-	box-shadow: var(--shadow);
 }
 .tile h3 {
 	font-size: 19px;
@@ -801,4 +806,7 @@
 	.field {
 		opacity: 0.4;
 	}
+}
+.tile > svg {
+	color: var(--brand-purple);
 }
