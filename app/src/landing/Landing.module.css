@@ -1,3 +1,4 @@
+/* Side and bottom padding keep clear of notches and the home indicator. */
 .page {
 	max-width: clamp(1120px, 70vw, 1600px);
 	margin: 0 auto;
@@ -7,7 +8,7 @@
 }
 .nav {
 	position: sticky;
-	top: 12px;
+	top: max(12px, env(safe-area-inset-top));
 	z-index: 10;
 	display: flex;
 	align-items: center;
@@ -613,10 +614,6 @@
 	.navActions > .pill {
 		display: none;
 	}
-}
-/* Keep content clear of notches and the home indicator. */
-.nav {
-	top: max(12px, env(safe-area-inset-top));
 }
 /* Phones held sideways: give the height back to the content. */
 @media (max-height: 500px) and (orientation: landscape) {
