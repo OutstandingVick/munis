@@ -53,3 +53,19 @@
 	white-space: nowrap;
 	scrollbar-width: none;
 }
+.copy {
+	justify-self: end;
+	min-width: 104px;
+	min-height: 44px;
+	padding: 0 18px;
+	border: 0;
+	border-radius: var(--r-md);
+	background: var(--ink);
+	color: var(--on-ink);
+	font-family: var(--mono);
+	font-size: 13px;
+	cursor: pointer;
+}
+.copy:hover {
+	opacity: 0.88;
+}
