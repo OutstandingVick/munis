@@ -147,7 +147,7 @@ IDs: munis_registry `CB63IKWALMTCG7Z5POCKWGA5N76YVYQ4UTU3I6UCH7J243EAIGFOW5JD`, 
 
 ## Live demo run (production, on the 2026-12-18 deployment)
 
-https://munis-gilt.vercel.app on 2026-12-19, site storage and proving-key cache cleared first.
+https://usemunis.vercel.app (then munis-gilt.vercel.app) on 2026-12-19, site storage and proving-key cache cleared first.
 Fresh demo wallet `GAGGGUPTUP5B4AMQLLMAYKSDPQASSSJWVTTNCO2VQAUZQCBYL3LAWPAX`, funded by Friendbot.
 Proof made in the browser in 0.57 s (including the first download of the 10 MB keys, the whole flow took 43 s).
 
