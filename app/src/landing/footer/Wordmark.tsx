@@ -1,9 +1,9 @@
 import { type PointerEvent, useRef } from "react"
+import { LOGO_HEIGHT, LOGO_WIDTH, MARK_PATH, WORD_PATH } from "../../logoPaths"
 import s from "./Footer.module.css"
-import { MARK_PATH, WORD_PATH } from "./wordmarkPath"
 
 // Where the light sits until a pointer moves it.
-const REST = { x: 800, y: 110 }
+const REST = { x: 416, y: 52 }
 
 /** Decorative outlined logo across the full width of the footer. */
 export function Wordmark() {
@@ -14,14 +14,14 @@ export function Wordmark() {
 	}
 	const follow = (e: PointerEvent<SVGSVGElement>) => {
 		const box = e.currentTarget.getBoundingClientRect()
-		const scale = 954 / box.width
-		moveTo((e.clientX - box.left) * scale, (e.clientY - box.top) * scale + 2)
+		const scale = LOGO_WIDTH / box.width
+		moveTo((e.clientX - box.left) * scale, (e.clientY - box.top) * scale)
 	}
 
 	return (
 		<svg
 			className={s.wordmark}
-			viewBox="0 2 954 202"
+			viewBox={`0 0 ${LOGO_WIDTH} ${LOGO_HEIGHT}`}
 			aria-hidden="true"
 			onPointerMove={follow}
 			onPointerLeave={() => moveTo(REST.x, REST.y)}
@@ -33,7 +33,7 @@ export function Wordmark() {
 					gradientUnits="userSpaceOnUse"
 					cx={REST.x}
 					cy={REST.y}
-					r="240"
+					r="125"
 				>
 					<stop className={s.lightCore} />
 					<stop className={s.lightMid} offset="0.45" />

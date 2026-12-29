@@ -1,7 +1,7 @@
 import { IconBrandGithub, IconFlask, IconLoader2 } from "@tabler/icons-react"
 import { Link } from "react-router-dom"
 import { HashField } from "../HashField"
-import { LogoMark } from "../Logo"
+import { Logo } from "../Logo"
 import { contractLink, deployment } from "../munis/config"
 import { Break } from "./Break"
 import { ChainView } from "./ChainView"
@@ -23,7 +23,7 @@ export default function FlowPage() {
 		<main className={s.page}>
 			<nav className={s.nav}>
 				<Link to="/" className={s.brand}>
-					<LogoMark size={24} /> munis
+					<Logo />
 				</Link>
 				<div className={s.navActions}>
 					<ThemeToggle />

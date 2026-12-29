@@ -838,3 +838,10 @@
 		display: none;
 	}
 }
+/* Leaves room for the demo button beside the logo. */
+@media (max-width: 520px) {
+	.brand svg {
+		width: auto;
+		height: 19px;
+	}
+}

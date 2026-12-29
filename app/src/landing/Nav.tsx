@@ -1,7 +1,7 @@
 import { IconBrandGithub } from "@tabler/icons-react"
 import { Link } from "react-router-dom"
 import { ThemeToggle } from "../flow/ThemeToggle"
-import { LogoMark } from "../Logo"
+import { Logo } from "../Logo"
 import { DEMO, REPO, SECTIONS } from "./content"
 import s from "./Landing.module.css"
 import { NavMenu } from "./NavMenu"
@@ -10,7 +10,7 @@ export function Nav() {
 	return (
 		<nav className={s.nav}>
 			<Link to="/" className={s.brand}>
-				<LogoMark size={26} /> munis
+				<Logo />
 			</Link>
 			<div className={s.navLinks}>
 				{SECTIONS.map(({ href, label }) => (
