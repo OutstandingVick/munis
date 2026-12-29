@@ -541,9 +541,14 @@
 	.hero {
 		padding: 72px 0 56px;
 	}
-	.steps,
-	.stats {
+	.steps {
 		grid-template-columns: 1fr;
+	}
+	.stats {
+		gap: 28px 16px;
+		margin-top: 64px;
+		padding: 28px 22px;
+		border-radius: 28px;
 	}
 	.tableHead,
 	.tableRow {
@@ -681,15 +686,6 @@
 	}
 	.steps p {
 		grid-column: 2;
-	}
-}
-@media (max-width: 600px) {
-	.stats {
-		grid-template-columns: 1fr 1fr;
-		gap: 28px 16px;
-		margin-top: 64px;
-		padding: 28px 22px;
-		border-radius: 28px;
 	}
 }
 @media (max-width: 339px) {
