@@ -160,3 +160,9 @@
 .legal a:hover {
 	color: var(--ink);
 }
+@media (max-width: 960px) {
+	.columns {
+		grid-template-columns: 1fr 1fr;
+		gap: 48px 32px;
+	}
+}
