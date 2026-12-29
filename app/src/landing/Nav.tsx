@@ -25,7 +25,7 @@ export function Nav() {
 					<IconBrandGithub size={18} stroke={1.75} />
 				</a>
 				<Link to={DEMO} className={s.pill}>
-					Try the demo
+					Open App
 				</Link>
 				<NavMenu />
 			</div>
