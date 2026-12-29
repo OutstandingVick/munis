@@ -1,0 +1,7 @@
+.links {
+	display: grid;
+	justify-items: start;
+	margin: 0;
+	padding: 0;
+	list-style: none;
+}
