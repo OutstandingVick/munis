@@ -48,7 +48,7 @@ export function NavMenu() {
 						{label}
 					</a>
 				))}
-				<Link to={DEMO}>Try the demo</Link>
+				<Link to={DEMO}>Open App</Link>
 			</div>
 		</div>
 	)
