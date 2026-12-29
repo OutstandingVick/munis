@@ -25,7 +25,7 @@
 :root {
 	--sans: "Epilogue Variable", system-ui, sans-serif;
 	--serif: "Baskervville", Georgia, serif;
-	--mono: ui-monospace, "SF Mono", Menlo, monospace;
+	--mono: "JetBrains Mono Variable", ui-monospace, Menlo, monospace;
 }
 :root {
 	--r-sm: 10px;
