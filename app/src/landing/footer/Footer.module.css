@@ -123,3 +123,22 @@
 .wordmark {
 	pointer-events: bounding-box;
 }
+.status {
+	display: inline-flex;
+	align-items: center;
+	gap: 12px;
+}
+.status::before {
+	content: "";
+	flex: none;
+	width: 8px;
+	height: 8px;
+	border-radius: 50%;
+	background: var(--ink-3);
+}
+.status[data-status="up"]::before {
+	background: var(--heading-accent);
+}
+.status[data-status="down"]::before {
+	background: var(--brand-orange);
+}
