@@ -26,7 +26,7 @@ code {
 	background: var(--bg);
 	border: 1px solid var(--line);
 	padding: 1px 6px;
-	border-radius: 6px;
+	border-radius: var(--r-sm);
 }
 ::selection {
 	background: var(--accent-from);

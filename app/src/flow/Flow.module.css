@@ -45,7 +45,7 @@
 	text-transform: uppercase;
 	letter-spacing: 0.08em;
 	padding: 8px 14px;
-	border-radius: var(--pill);
+	border-radius: var(--r-ctl);
 	background: var(--surface);
 	border: 1px solid var(--line);
 	color: var(--ink-3);
@@ -94,7 +94,7 @@
 	flex: none;
 	width: 32px;
 	height: 32px;
-	border-radius: 50%;
+	border-radius: var(--r-ctl);
 	background: var(--bg);
 	border: 1px solid var(--line);
 	align-items: center;
@@ -131,7 +131,7 @@
 	align-items: center;
 	gap: 8px;
 	padding: 11px 22px;
-	border-radius: var(--pill);
+	border-radius: var(--r-ctl);
 	border: 1px solid var(--ink);
 	background: var(--ink);
 	color: var(--on-ink);
@@ -156,7 +156,7 @@
 	align-items: center;
 	gap: 6px;
 	padding: 7px 14px;
-	border-radius: var(--pill);
+	border-radius: var(--r-ctl);
 	border: 1px solid var(--line-2);
 	background: var(--surface);
 	color: var(--ink);
@@ -265,7 +265,7 @@
 .bar {
 	height: 6px;
 	background: var(--bg);
-	border-radius: var(--pill);
+	border-radius: var(--r-ctl);
 	overflow: hidden;
 	margin: 12px 0;
 }
@@ -402,7 +402,7 @@
 	text-decoration: none;
 	padding: 8px 16px;
 	border: 1px solid var(--line-2);
-	border-radius: var(--pill);
+	border-radius: var(--r-ctl);
 	background: var(--surface);
 }
 @media (max-width: 600px) {
@@ -424,7 +424,7 @@
 	font-size: 14px;
 	padding: 8px 16px;
 	margin: 0 0 16px;
-	border-radius: var(--pill);
+	border-radius: var(--r-ctl);
 	background: var(--accent);
 }
 .spin {
@@ -441,7 +441,7 @@
 	justify-content: center;
 	width: 38px;
 	height: 38px;
-	border-radius: 50%;
+	border-radius: var(--r-ctl);
 	border: 1px solid var(--line-2);
 	background: var(--surface);
 	color: var(--ink);
