@@ -104,3 +104,19 @@
 	stroke-width: 1.2;
 	vector-effect: non-scaling-stroke;
 }
+.lit {
+	fill: none;
+	stroke: url("#wordmark-light");
+	stroke-width: 1.5;
+	vector-effect: non-scaling-stroke;
+}
+.lightCore {
+	stop-color: var(--brand-orange);
+}
+.lightMid {
+	stop-color: var(--brand-purple);
+}
+.lightEdge {
+	stop-color: var(--brand-purple);
+	stop-opacity: 0;
+}
