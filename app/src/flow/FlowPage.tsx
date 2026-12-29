@@ -1,10 +1,6 @@
-import {
-	IconBrandGithub,
-	IconFlask,
-	IconLoader2,
-	IconShieldCheck,
-} from "@tabler/icons-react"
+import { IconBrandGithub, IconFlask, IconLoader2 } from "@tabler/icons-react"
 import { Link } from "react-router-dom"
+import { LogoMark } from "../Logo"
 import { contractLink, deployment } from "../munis/config"
 import { Break } from "./Break"
 import { ChainView } from "./ChainView"
@@ -27,7 +23,7 @@ export default function FlowPage() {
 		<main className={s.page}>
 			<nav className={s.nav}>
 				<Link to="/" className={s.brand}>
-					<IconShieldCheck size={22} stroke={1.75} /> Munis
+					<LogoMark size={24} /> munis
 				</Link>
 				<div className={s.navActions}>
 					<ThemeToggle />
