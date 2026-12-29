@@ -132,10 +132,10 @@ browser (0.50 s), signed by the wallet in the page:
 `WalletMismatch`, transfer to a wallet with no pass → `NotEligible`. An "Underage" credential
 produces no proof in the browser; nothing is sent.
 
-## Phase 4: current deployment (built from documented source)
+## Phase 4: deployment of 2026-12-18 (replaced on 2026-12-29)
 
 Redeployed on 2026-12-18 after doc comments and clippy fixes, so the deployed wasm matches `main`.
-IDs: [deployments/testnet.json](../deployments/testnet.json) (registry `CB63IKWALMTCG7Z5POCKWGA5N76YVYQ4UTU3I6UCH7J243EAIGFOW5JD`).
+IDs: munis_registry `CB63IKWALMTCG7Z5POCKWGA5N76YVYQ4UTU3I6UCH7J243EAIGFOW5JD`, munis_identity_verifier `CDDKOPRFYE6UUZFFI5N4QMZQDPNQVIHS5LS43ZL2NANC7XMGRDIA6XLA`, OZ compliance `CCW4ISRKVLPSERRADK3W2VFOVVYGWYQTPBWO4FO7YBWG3TNZSUY664IY`, MTB token (OZ RWA) `CBX3RDF3AGHJFBM7I4CVC7S3R477QRZB2NWAZYFIDAQ5H2CZP7C3JBWV`, demo_pool `CDO4WO7OV3PRHP4DGTQBMAFJWIWSDQONLHV7HDZD6L5NJO2DFH2S3DMQ`.
 
 `npm run demo` against it:
 
@@ -145,7 +145,7 @@ IDs: [deployments/testnet.json](../deployments/testnet.json) (registry `CB63IKWA
 - pool.deposit(A, 600) `a0b69882e94d643d77559f74e1b536eedff5d1609a10d30b470df66de2a71d8f`
 - token.mint(B) and transfer A→B rejected with `Error(Contract, #1)` (NotEligible)
 
-## Live demo run (production)
+## Live demo run (production, on the 2026-12-18 deployment)
 
 https://munis-gilt.vercel.app on 2026-12-19, site storage and proving-key cache cleared first.
 Fresh demo wallet `GAGGGUPTUP5B4AMQLLMAYKSDPQASSSJWVTTNCO2VQAUZQCBYL3LAWPAX`, funded by Friendbot.
@@ -163,3 +163,35 @@ Balances afterwards: 400 MTB in the wallet, 600 pool shares. "What the chain see
 replay → `NullifierUsed`, another wallet → `WalletMismatch`, transfer to a wallet with no pass → `NotEligible`.
 `npm run check:live`: all 8 checks OK. Issuer `/api/health` 0.57 s and `/api/policy` 0.40 s warm;
 `/api/credential` and `/api/faucet` take ~5 s because they wait for their testnet transaction.
+
+## Current deployment: pass renewal
+
+Deployed on 2026-12-29. A wallet can now extend its own pass with the same credential and a later expiry
+(`contracts/munis_tests/tests/renewal.rs`). IDs: [deployments/testnet.json](../deployments/testnet.json)
+(registry `CCE6OU4ULUUSBWSYWJPBCAJDOIH24EMAVCHMH2WLRO45EF46JKRCRYRO`). The registry's on-chain wasm matches a build of `main`:
+sha256 `32417e4b6450c5f1174fd2409ba82a09db86e4126b1fe0ea47f6f6129a05a74e`.
+
+`npm run demo` against it:
+
+| Step | Tx |
+| --- | --- |
+| publish_root | [`bc6b94ae…`](https://stellar.expert/explorer/testnet/tx/bc6b94aea22c07540c3acef53b6a601b9d8ae30d315ea0455168a31521bdb673) |
+| registry.prove(A) | [`7881f9b7…`](https://stellar.expert/explorer/testnet/tx/7881f9b7faaaefb24bf070a2f260ae33e78dad0fd4483799d58e7df0d6c90593) |
+| token.mint(A, 1000) by the issuer | [`66bd6dc8…`](https://stellar.expert/explorer/testnet/tx/66bd6dc8f265a409c9424637f157f33aa3f06ef23b4e5b52717e9deb3c1f92cf) |
+| pool.deposit(A, 600) | [`0c6b4dd0…`](https://stellar.expert/explorer/testnet/tx/0c6b4dd0ff12eff17d42b4fb91a88637fb8fac6d18a33a1442d5fa9a72b0823f) |
+| registry.prove(A), renewal | [`00fea1a5…`](https://stellar.expert/explorer/testnet/tx/00fea1a5bbdda16ec983e827cf69b59ddaf2d7dcca75b96b5445037c3eb7c43b) |
+
+Rejected: token.mint(B) and transfer A→B with `Error(Contract, #1)` (NotEligible), and replaying A's first
+proof after the renewal with `Error(Contract, #6)` (NullifierUsed).
+
+The same flow in the browser, with the app and mock issuer running locally on 2026-12-29. Another
+credential was issued before the renewal, so the renewal used a newer issuer root and a fresh path:
+
+| Step | Tx | Fee (stroops) |
+| --- | --- | --- |
+| registry.prove | [`7a1c8b0a…`](https://stellar.expert/explorer/testnet/tx/7a1c8b0aff714052a28afbb5ed1c542fc332fd7fd83da82d0086dec63a184e99) | 370,683 |
+| registry.prove, renewal | [`449b3af7…`](https://stellar.expert/explorer/testnet/tx/449b3af7e540ef49643482121980e362563464d8df472bfdc9cef245af56e78f) | 292,782 |
+| pool.deposit 600 | [`92c0b2b8…`](https://stellar.expert/explorer/testnet/tx/92c0b2b8452697a1210cfa4db41f616e959f0f032b336003a35181849810d79e) | 424,288 |
+
+The pass expiry moved from 30 to 60 days out (2027-02-27). "Try to break it" (simulated) still returned
+`NullifierUsed`, `WalletMismatch` and `NotEligible`.
