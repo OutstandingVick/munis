@@ -360,7 +360,15 @@
 .cases {
 	display: grid;
 	grid-template-columns: repeat(3, 1fr);
-	gap: 40px;
+	gap: 1px;
+	border: 1px solid var(--line);
+	border-radius: var(--r-lg);
+	background: var(--line);
+	overflow: hidden;
+}
+.cases article {
+	padding: 28px;
+	background: var(--surface);
 }
 .cases h3 {
 	font-size: 20px;
@@ -379,8 +387,8 @@
 	width: 48px;
 	height: 48px;
 	border-radius: var(--r-ctl);
-	background: var(--accent);
-	color: var(--ink);
+	background: color-mix(in srgb, var(--brand-orange) 14%, transparent);
+	color: var(--brand-orange);
 }
 .builders {
 	display: grid;
