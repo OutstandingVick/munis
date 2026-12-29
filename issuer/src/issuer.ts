@@ -145,6 +145,19 @@ export class Issuer {
 		})
 	}
 
+	/**
+	 * The current root and Merkle path for a leaf already in the tree, so a holder can prove
+	 * again (renew) after newer credentials have replaced the root they were issued under.
+	 */
+	async path(leaf: string) {
+		const leaves = (await this.store.leaves()).map((l) => BigInt(l.leaf))
+		const index = /^\d{1,78}$/.test(leaf) ? leaves.indexOf(BigInt(leaf)) : -1
+		if (index < 0)
+			throw new HttpError(404, "LeafNotFound", "no credential with this leaf")
+		const tree = await buildTree(leaves, ISSUER_DEPTH)
+		return { issuerRoot: String(tree.root), ...tree.path(index) }
+	}
+
 	/** Mint demo MTB to a wallet that already holds a valid pass. Once per wallet. */
 	async faucet(wallet: string) {
 		const { registry, token } = this.cfg.deployment.contracts

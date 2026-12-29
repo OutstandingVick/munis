@@ -5,7 +5,7 @@ import { HttpError, Issuer } from "./issuer.js"
 
 /**
  * The issuer's HTTP API, served under `/api` both locally (server.ts) and on Vercel (api/).
- * GET /api/health, GET /api/policy, POST /api/credential, POST /api/faucet.
+ * GET /api/health, GET /api/policy, GET /api/path/:leaf, POST /api/credential, POST /api/faucet.
  */
 export function makeApp(issuer: Issuer) {
 	const { limits, allowedOrigins } = issuer.cfg
@@ -52,6 +52,10 @@ export function makeApp(issuer: Issuer) {
 		c.header("cache-control", "public, max-age=300")
 		return c.json(await issuer.policyInfo())
 	})
+
+	app.get("/path/:leaf", async (c) =>
+		c.json(await issuer.path(c.req.param("leaf"))),
+	)
 
 	app.post("/credential", async (c) => {
 		const req = Issuer.validate(await c.req.json().catch(() => ({})))

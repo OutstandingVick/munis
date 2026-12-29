@@ -127,6 +127,32 @@ void test("second credential lands at index 1 and the tree persists", async () =
 	assert.equal((await new FileStore(issuer.cfg.dataDir).leaves()).length, 2)
 })
 
+void test("a holder can fetch a fresh path after newer credentials", async () => {
+	const { app } = setup()
+	const issue = async (s: bigint) =>
+		(await (
+			await post(app, "/api/credential", {
+				birthYear: 1990,
+				jurisdiction: 566,
+				tier: 2,
+				secretHash: String(await poseidon([s])),
+			})
+		).json()) as { leaf: string; issuerRoot: string }
+	const first = await issue(21n)
+	const latest = await issue(22n)
+	const res = await app.request(`/api/path/${first.leaf}`)
+	assert.equal(res.status, 200)
+	const path = (await res.json()) as {
+		issuerRoot: string
+		pathElements: string[]
+	}
+	assert.notEqual(path.issuerRoot, first.issuerRoot)
+	assert.equal(path.issuerRoot, latest.issuerRoot)
+	assert.equal(path.pathElements.length, 16)
+	assert.equal((await app.request("/api/path/5")).status, 404)
+	assert.equal((await app.request("/api/path/nope")).status, 404)
+})
+
 void test("bad input is rejected", async () => {
 	const { app, chain } = setup()
 	for (const bad of [
