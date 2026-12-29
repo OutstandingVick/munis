@@ -10,7 +10,7 @@
 			name="description"
 			content="Munis: zero-knowledge KYC passes for SEP-57 tokens on Stellar. Prove you are eligible without putting who you are on-chain."
 		/>
-		<meta name="theme-color" content="#f4f4f2" />
+		<meta name="theme-color" content="#000000" />
 		<link rel="icon" href="/favicon.ico" sizes="32x32" />
 		<link rel="icon" type="image/svg+xml" href="/favicon.svg" />
 		<title>Munis · private eligibility for SEP-57 tokens</title>
@@ -18,11 +18,7 @@
 			// Set the theme before first paint to avoid a flash.
 			try {
 				var t = localStorage.getItem("munis-theme")
-				if (t !== "light" && t !== "dark")
-					t = matchMedia("(prefers-color-scheme: dark)").matches
-						? "dark"
-						: "light"
-				document.documentElement.dataset.theme = t
+				document.documentElement.dataset.theme = t === "light" ? t : "dark"
 			} catch (e) {}
 		</script>
 	</head>
