@@ -329,8 +329,9 @@
 	margin-top: 100px;
 	padding: 40px;
 	border-radius: var(--r-lg);
-	background: var(--ink);
-	color: var(--on-ink);
+	background: var(--surface);
+	color: var(--ink);
+	border: 1px solid var(--line);
 }
 .stats div {
 	display: flex;
@@ -351,8 +352,10 @@
 	font-family: var(--sans);
 }
 .stats span {
-	font-size: 14px;
-	opacity: 0.7;
+	font-size: 12px;
+	font-family: var(--mono);
+	line-height: 1.5;
+	color: var(--ink-3);
 }
 .cases {
 	display: grid;
