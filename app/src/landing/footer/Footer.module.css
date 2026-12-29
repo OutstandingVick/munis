@@ -166,3 +166,24 @@
 		gap: 48px 32px;
 	}
 }
+@media (max-width: 600px) {
+	.footer {
+		margin-top: 72px;
+	}
+	.columns {
+		gap: 36px 20px;
+	}
+	.columns > :nth-child(n + 3) {
+		grid-column: 1 / -1;
+	}
+	.column {
+		padding-top: 24px;
+	}
+	.title {
+		margin-bottom: 14px;
+		font-size: 20px;
+	}
+	.wordmark {
+		margin: 40px 0 32px;
+	}
+}
