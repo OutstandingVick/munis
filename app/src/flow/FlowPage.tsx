@@ -1,5 +1,6 @@
 import { IconBrandGithub, IconFlask, IconLoader2 } from "@tabler/icons-react"
 import { Link } from "react-router-dom"
+import { HashField } from "../HashField"
 import { LogoMark } from "../Logo"
 import { contractLink, deployment } from "../munis/config"
 import { Break } from "./Break"
@@ -12,7 +13,6 @@ import { Prove } from "./Prove"
 import { ThemeToggle } from "./ThemeToggle"
 import { Card, ErrorBox } from "./ui"
 import { useFlow } from "./useFlow"
-import { Waves } from "./Waves"
 
 const STEPS = ["Connect", "Mock KYC", "Prove", "Invest", "Done"]
 
@@ -38,7 +38,7 @@ export default function FlowPage() {
 				</div>
 			</nav>
 			<header className={s.hero}>
-				<Waves />
+				<HashField className={s.field} />
 				<div className={s.eyebrow}>Zero-knowledge · SEP-57 · Stellar</div>
 				<h1>
 					Prove you&apos;re <span className={s.serif}>eligible</span>, not who

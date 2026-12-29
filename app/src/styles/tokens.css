@@ -46,7 +46,6 @@
 	--on-ink: #ffffff;
 	--warn-line: #efe0b4;
 	--bad-line: #efc5c3;
-	--wave: #c9c9c4;
 }
 :root[data-theme="dark"] {
 	--bg: #000000;
@@ -72,7 +71,6 @@
 	--warn-bg: #2e2714;
 	--warn-line: #5a4a1f;
 	--bad-line: #6a2a28;
-	--wave: #2c2c31;
 	--shadow: 0 1px 2px rgb(0 0 0 / 40%);
 	color-scheme: dark;
 }
