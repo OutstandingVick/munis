@@ -125,12 +125,12 @@
 }
 .btn {
 	font: inherit;
-	font-size: 15px;
+	font-size: 13px;
 	font-weight: 500;
 	display: inline-flex;
 	align-items: center;
 	gap: 8px;
-	padding: 11px 22px;
+	padding: 11px 18px;
 	border-radius: var(--r-ctl);
 	border: 1px solid var(--ink);
 	background: var(--ink);
@@ -139,6 +139,9 @@
 	transition:
 		transform 0.15s,
 		background 0.15s;
+	font-family: var(--mono);
+	text-transform: uppercase;
+	letter-spacing: 0.01em;
 }
 .btn:disabled {
 	opacity: 0.35;
