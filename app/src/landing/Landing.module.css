@@ -833,3 +833,11 @@
 	background: var(--ink);
 	color: var(--on-ink);
 }
+@media (max-width: 760px) {
+	.layers {
+		grid-template-columns: 1fr;
+	}
+	.stack {
+		display: none;
+	}
+}
