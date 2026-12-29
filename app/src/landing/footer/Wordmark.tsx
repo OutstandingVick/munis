@@ -1,3 +1,4 @@
+import { type PointerEvent, useRef } from "react"
 import s from "./Footer.module.css"
 import { MARK_PATH, WORD_PATH } from "./wordmarkPath"
 
@@ -6,10 +7,28 @@ const REST = { x: 800, y: 110 }
 
 /** Decorative outlined logo across the full width of the footer. */
 export function Wordmark() {
+	const light = useRef<SVGRadialGradientElement>(null)
+	const moveTo = (x: number, y: number) => {
+		light.current?.setAttribute("cx", String(x))
+		light.current?.setAttribute("cy", String(y))
+	}
+	const follow = (e: PointerEvent<SVGSVGElement>) => {
+		const box = e.currentTarget.getBoundingClientRect()
+		const scale = 954 / box.width
+		moveTo((e.clientX - box.left) * scale, (e.clientY - box.top) * scale + 2)
+	}
+
 	return (
-		<svg className={s.wordmark} viewBox="0 2 954 202" aria-hidden="true">
+		<svg
+			className={s.wordmark}
+			viewBox="0 2 954 202"
+			aria-hidden="true"
+			onPointerMove={follow}
+			onPointerLeave={() => moveTo(REST.x, REST.y)}
+		>
 			<defs>
 				<radialGradient
+					ref={light}
 					id="wordmark-light"
 					gradientUnits="userSpaceOnUse"
 					cx={REST.x}

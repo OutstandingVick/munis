@@ -120,3 +120,6 @@
 	stop-color: var(--brand-purple);
 	stop-opacity: 0;
 }
+.wordmark {
+	pointer-events: bounding-box;
+}
