@@ -664,9 +664,6 @@
 	.caseIcon {
 		grid-row: 1 / span 3;
 	}
-	.blocked {
-		justify-self: start;
-	}
 }
 @media (max-width: 600px) {
 	.steps li {
