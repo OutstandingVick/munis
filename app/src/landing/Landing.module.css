@@ -212,16 +212,17 @@
 .strip {
 	list-style: none;
 	display: flex;
-	justify-content: center;
+	justify-content: space-between;
 	flex-wrap: wrap;
 	gap: 12px 36px;
 	padding: 22px 0;
-	margin: 0 0 40px;
+	margin: 0;
 	border-top: 1px solid var(--line);
 	border-bottom: 1px solid var(--line);
-	font-size: 13px;
-	font-weight: 500;
+	font-size: 12px;
+	font-weight: 400;
 	color: var(--ink-3);
+	font-family: var(--mono);
 }
 .strip li {
 	display: inline-flex;
