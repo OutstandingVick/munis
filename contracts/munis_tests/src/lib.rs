@@ -51,6 +51,9 @@ pub struct Fixtures {
     pub expiry: u64,
     pub a: ProvedJson,
     pub b: ProvedJson,
+    /// A's credential and wallet again, with a later expiry.
+    pub a_renewed: ProvedJson,
+    pub renewed_expiry: u64,
 }
 
 pub fn fixtures() -> Fixtures {
@@ -237,6 +240,19 @@ impl World<'_> {
             &proof(&self.env, &self.f.a),
             &inputs(&self.env, &self.f.a),
         )
+    }
+
+    /// Wallet A proves again with the same credential and a later expiry.
+    pub fn try_renew_a(&self) -> Result<munis_registry::Pass, munis_registry::Error> {
+        match self.registry.try_prove(
+            &self.wallet_a,
+            &self.policy_id,
+            &proof(&self.env, &self.f.a_renewed),
+            &inputs(&self.env, &self.f.a_renewed),
+        ) {
+            Ok(pass) => Ok(pass.unwrap()),
+            Err(e) => Err(e.unwrap()),
+        }
     }
 
     pub fn mint(&self, to: &Address, amount: i128) {
